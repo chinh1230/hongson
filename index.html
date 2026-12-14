@@ -3341,6 +3341,7 @@ Hoàng Đức Mạnh</textarea>
               <span class="text-[11px] text-slate-400">⬇ ${item.downloads || 0} lượt tải</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-repo-view="${item.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">👁️ Xem</button>
+                ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" title="Mở xem trực tiếp ở tab mới" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">↗</a>` : ''}
                 <button type="button" data-repo-dl="${item.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white">⬇ Tải về</button>
                 <button type="button" data-repo-del="${item.id}" title="Xóa học liệu" class="p-1.5 rounded-lg text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">🗑️</button>
               </div>
@@ -3505,13 +3506,44 @@ Hoàng Đức Mạnh</textarea>
         }
       } else if (item.htmlContent) {
         body.innerHTML = `<div class="doc-preview">${item.htmlContent}</div>`;
-      } else if (item.link) {
-        const driveMatch = item.link.match(/\/d\/([a-zA-Z0-9_-]+)/);
-        if (driveMatch) {
-          const previewEmbed = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-          body.innerHTML = `<div class="space-y-3"><iframe src="${previewEmbed}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700" allow="autoplay"></iframe>${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}</div>`;
+      } else if (item.link || item.driveFileId) {
+        const rawLink = item.link || '';
+        const idMatch = rawLink.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawLink.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const fid = item.driveFileId || (idMatch ? idMatch[1] : '');
+        const ext = (item.fileName || '').split('.').pop().toLowerCase();
+        const isImg = (item.fileMime || '').startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext);
+        const isOffice = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext);
+
+        if (fid) {
+          const driveViewUrl = `https://drive.google.com/file/d/${fid}/view`;
+          const drivePreviewUrl = `https://drive.google.com/file/d/${fid}/preview`;
+          const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent('https://drive.google.com/uc?export=download&id=' + fid)}`;
+          const thumbUrl = `https://drive.google.com/thumbnail?id=${fid}&sz=w1600`;
+
+          if (isImg) {
+            body.innerHTML = `
+              <div class="space-y-3 text-center">
+                <img src="${thumbUrl}" alt="${item.title}" class="max-w-full max-h-[56vh] mx-auto rounded-xl border border-slate-200 dark:border-slate-700" />
+                ${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}
+              </div>`;
+          } else {
+            const initialSrc = isOffice ? gviewUrl : drivePreviewUrl;
+            body.innerHTML = `
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-switch-iframe="${drivePreviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold ${!isOffice ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">📄 Trình xem Drive</button>
+                    <button type="button" data-switch-iframe="${gviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold ${isOffice ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">📑 Docs Viewer (Word/PPT/PDF)</button>
+                  </div>
+                  <a href="${driveViewUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700">↗ Mở tab mới</a>
+                </div>
+                <iframe id="repo-pv-iframe" src="${initialSrc}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white" allow="autoplay"></iframe>
+                <p class="text-[11px] text-slate-400">Nếu khung xem chưa hiện (do trình duyệt chặn cookie hoặc tệp Office nặng), hãy bấm <strong>Docs Viewer</strong> hoặc <strong>↗ Mở tab mới</strong> ở trên.</p>
+                ${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}
+              </div>`;
+          }
         } else {
-          body.innerHTML = `<div class="py-8 text-center space-y-3"><div class="text-4xl">🔗</div><p class="text-sm">${item.desc || 'Tài liệu được lưu trữ qua liên kết trực tuyến.'}</p><a href="${item.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700">Mở liên kết ngoài ↗</a></div>`;
+          body.innerHTML = `<div class="py-8 text-center space-y-3"><div class="text-4xl">🔗</div><p class="text-sm">${item.desc || 'Tài liệu được lưu trữ qua liên kết trực tuyến.'}</p><a href="${rawLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700">Mở liên kết ngoài ↗</a></div>`;
         }
       } else {
         body.innerHTML = `<p class="text-slate-500">${item.desc || 'Chưa có nội dung xem trước.'}</p>`;
@@ -3819,6 +3851,18 @@ Hoàng Đức Mạnh</textarea>
           });
           document.querySelectorAll('.ctab-panel').forEach(p => p.classList.add('hidden'));
           document.getElementById('ctab-' + target).classList.remove('hidden');
+          return;
+        }
+
+        const swIf = e.target.closest('[data-switch-iframe]');
+        if (swIf) {
+          const ifr = document.getElementById('repo-pv-iframe');
+          if (ifr) ifr.src = swIf.dataset.switchIframe;
+          document.querySelectorAll('[data-switch-iframe]').forEach(b => {
+            b.className = b === swIf
+              ? 'px-2.5 py-1 rounded-lg font-semibold bg-brand-600 text-white'
+              : 'px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+          });
           return;
         }
 
