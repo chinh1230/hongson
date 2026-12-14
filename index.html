@@ -3024,7 +3024,7 @@ Hoàng Đức Mạnh</textarea>
     // ==================== 13. KHO HỌC LIỆU SỐ (INDEXEDDB + STORAGE) ====================
     // ==================== CẤU HÌNH KHO DÙNG CHUNG (GOOGLE APPS SCRIPT) ====================
     // Dán URL Web App (https://script.google.com/macros/s/.../exec) vào giữa dấu nháy đơn bên dưới trước khi đưa lên GitHub Pages:
-    const DEFAULT_GAS_API_URL = '';
+    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzEhD9oT4H66mEuLAo5PVOfJ5qULB-0ELUUBe5pcm3LjazHpjdcPiyy49Q5VsE8hBPC/exec';
     const GAS_URL_KEY = 'tlpt_vanphu_gas_url_v1';
     const REPO_META_KEY = 'tlpt_vanphu_repo_v1';
 
@@ -4049,7 +4049,7 @@ Hoàng Đức Mạnh</textarea>
         document.getElementById('repo-gas-url-input').value = cur;
         document.getElementById('repo-cloud-status-box').innerHTML = cur
           ? '✅ Đang kết nối tới Kho Dùng Chung Google Drive. Mọi tệp tải lên sẽ tự động chia sẻ cho tất cả người có link.'
-          : 'ℹ️ Chưa kết nối Google Drive. Tải gói <strong>kho_hoc_lieu_th_van_phu.zip</strong> để lấy file <code>Code.gs</code> triển khai miễn phí trong 2 phút.';
+          : 'ℹ️ Thư mục Drive đã gắn sẵn: <a href="https://drive.google.com/drive/folders/1UyOe27ysf6qsVZoezwCKd9hnhM1FXEuo" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-brand-600">Kho Học Liệu TH Văn Phú ↗</a>. Sau khi triển khai <code>Code.gs</code>, dán URL Web App vào ô trên.';
         cloudModal.classList.remove('hidden');
         cloudModal.classList.add('flex');
       };
