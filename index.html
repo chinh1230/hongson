@@ -71,6 +71,7 @@
       #print-area .no-print { display: none !important; }
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
   <!-- Print container (hidden on screen, shown only during print) -->
@@ -3493,16 +3494,170 @@ Hoàng Đức Mạnh</textarea>
       showToast('Đã đăng tải học liệu lên Kho Trường Tiểu học Văn Phú!');
     }
 
+    let repoPptxObjectUrls = [];
+    let repoPptxSlides = [];
+    let repoPptxIdx = 0;
+
+    function clearPptxUrls() {
+      repoPptxObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+      repoPptxObjectUrls = [];
+      repoPptxSlides = [];
+      repoPptxIdx = 0;
+    }
+
+    function escapeHtmlSafe(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderPptxSlideStage(container) {
+      if (!container || !repoPptxSlides.length) return;
+      const total = repoPptxSlides.length;
+      const idx = Math.max(0, Math.min(repoPptxIdx, total - 1));
+      repoPptxIdx = idx;
+      const s = repoPptxSlides[idx];
+      const imgsHtml = s.images.length
+        ? `<div class="grid ${s.images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-3 my-3">${s.images.map(u => `<img src="${u}" alt="Slide ${idx + 1}" class="max-h-64 mx-auto rounded-lg object-contain bg-white/90 p-1 shadow-sm" />`).join('')}</div>`
+        : '';
+      const parasHtml = s.paragraphs.length
+        ? `<div class="space-y-2 text-left">${s.paragraphs.map((p, pi) => pi === 0
+            ? `<h4 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">${escapeHtmlSafe(p)}</h4>`
+            : `<p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2"><span class="text-brand-600 font-bold">•</span><span>${escapeHtmlSafe(p)}</span></p>`
+          ).join('')}</div>`
+        : (!s.images.length ? '<p class="text-sm text-slate-400 italic">Trang chiếu trống hoặc chỉ chứa đồ họa vector.</p>' : '');
+
+      const thumbsHtml = repoPptxSlides.map((_, ti) => `
+        <button type="button" data-pptx-goto="${ti}" class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 transition ${ti === idx ? 'bg-brand-600 text-white shadow' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300'}">${ti + 1}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-900 p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-white">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 font-bold">🎞️ Trình chiếu trực tiếp</span>
+              <span class="text-slate-300 font-semibold">Slide ${idx + 1} / ${total}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-pptx-nav="-1" ${idx === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-semibold bg-slate-700 hover:bg-slate-600 disabled:opacity-40">◀ Trước</button>
+              <button type="button" data-pptx-nav="1" ${idx === total - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-semibold bg-brand-600 hover:bg-brand-500 disabled:opacity-40">Sau ▶</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-950 rounded-xl p-5 sm:p-7 min-h-[340px] max-h-[50vh] overflow-y-auto shadow-inner border border-slate-200 dark:border-slate-800 flex flex-col justify-center">
+            ${parasHtml}
+            ${imgsHtml}
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            ${thumbsHtml}
+          </div>
+        </div>`;
+    }
+
+    async function renderPptxArrayBuffer(arrayBuffer, container) {
+      clearPptxUrls();
+      if (typeof JSZip === 'undefined') {
+        container.innerHTML = '<p class="text-xs text-rose-500">Không tải được thư viện đọc PowerPoint (JSZip). Vui lòng tải tệp về máy để mở.</p>';
+        return false;
+      }
+      try {
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const slideFiles = Object.keys(zip.files)
+          .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+          .sort((a, b) => {
+            const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+            const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+            return na - nb;
+          });
+        if (!slideFiles.length) return false;
+
+        const parser = new DOMParser();
+        for (const sf of slideFiles) {
+          const xmlText = await zip.files[sf].async('text');
+          const doc = parser.parseFromString(xmlText, 'application/xml');
+          const paragraphs = [];
+          const pNodes = doc.getElementsByTagNameNS('*', 'p');
+          for (let i = 0; i < pNodes.length; i++) {
+            const tNodes = pNodes[i].getElementsByTagNameNS('*', 't');
+            let line = '';
+            for (let j = 0; j < tNodes.length; j++) line += tNodes[j].textContent || '';
+            line = line.trim();
+            if (line) paragraphs.push(line);
+          }
+
+          const images = [];
+          const relPath = sf.replace('ppt/slides/', 'ppt/slides/_rels/') + '.rels';
+          if (zip.files[relPath]) {
+            const relXml = await zip.files[relPath].async('text');
+            const relDoc = parser.parseFromString(relXml, 'application/xml');
+            const rels = relDoc.getElementsByTagName('Relationship');
+            for (let i = 0; i < rels.length; i++) {
+              const target = rels[i].getAttribute('Target') || '';
+              if (/media\/.+\.(png|jpe?g|gif|webp|bmp)$/i.test(target)) {
+                const mediaKey = 'ppt/' + target.replace(/^\.\.\//, '').replace(/^\/+/, '');
+                if (zip.files[mediaKey]) {
+                  const ext = mediaKey.split('.').pop().toLowerCase();
+                  const mime = ext === 'png' ? 'image/png' : (ext === 'gif' ? 'image/gif' : (ext === 'webp' ? 'image/webp' : 'image/jpeg'));
+                  const u8 = await zip.files[mediaKey].async('uint8array');
+                  const blobUrl = URL.createObjectURL(new Blob([u8], { type: mime }));
+                  repoPptxObjectUrls.push(blobUrl);
+                  images.push(blobUrl);
+                }
+              }
+            }
+          }
+          repoPptxSlides.push({ paragraphs, images });
+        }
+        repoPptxIdx = 0;
+        renderPptxSlideStage(container);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function loadDrivePptxDirect(fid, stageEl, fallbackEl) {
+      const gasUrl = getGasUrl();
+      if (!gasUrl || !fid) return false;
+      try {
+        stageEl.classList.remove('hidden');
+        stageEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">⏳ Đang tải nội dung slide PowerPoint để trình chiếu trực tiếp...</div>';
+        const res = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=getFile&id=' + encodeURIComponent(fid));
+        const data = await res.json();
+        if (data && data.ok && data.base64) {
+          const buf = base64ToArrayBuffer(data.base64);
+          const ok = await renderPptxArrayBuffer(buf, stageEl);
+          if (ok) {
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+            return true;
+          }
+        }
+      } catch (e) {}
+      stageEl.classList.add('hidden');
+      if (fallbackEl) fallbackEl.classList.remove('hidden');
+      return false;
+    }
+
     async function openRepoPreview(id) {
       const item = repoItems.find(x => x.id === id);
       if (!item) return;
       if (repoPreviewUrl) { URL.revokeObjectURL(repoPreviewUrl); repoPreviewUrl = null; }
+      clearPptxUrls();
 
       document.getElementById('repo-pv-title').textContent = item.title;
       document.getElementById('repo-pv-meta').textContent = `${item.grade} • ${item.subject} • ${item.author}`;
       document.getElementById('repo-pv-fileinfo').textContent = item.fileName ? `Tệp: ${item.fileName} (${formatBytes(item.fileSize)})` : (item.link ? 'Liên kết trực tuyến' : 'Tài liệu soạn trong ứng dụng');
 
       const body = document.getElementById('repo-pv-body');
+      const ext = (item.fileName || '').split('.').pop().toLowerCase();
+      const isPptx = ext === 'pptx' || (item.fileMime || '').includes('presentationml');
+      const isPpt = isPptx || ext === 'ppt' || (item.fileMime || '').includes('powerpoint') || (item.fileMime || '').includes('presentation');
+
       if (item.hasBlob) {
         try {
           const blob = await idbGetBlob(item.id);
@@ -3516,6 +3671,13 @@ Hoàng Đức Mạnh</textarea>
               body.innerHTML = `<video src="${repoPreviewUrl}" controls class="w-full max-h-[55vh] rounded-xl bg-black"></video>`;
             } else if ((item.fileMime || '').startsWith('audio/')) {
               body.innerHTML = `<div class="py-8 text-center space-y-3"><div class="text-4xl">🎵</div><audio src="${repoPreviewUrl}" controls class="w-full max-w-md mx-auto"></audio><p class="text-xs text-slate-500">${item.desc || ''}</p></div>`;
+            } else if (isPptx) {
+              body.innerHTML = `<div id="repo-pptx-stage" class="space-y-2"><div class="p-8 text-center text-xs text-slate-500">⏳ Đang mở bài giảng PowerPoint...</div></div>`;
+              const buf = await blob.arrayBuffer();
+              const ok = await renderPptxArrayBuffer(buf, document.getElementById('repo-pptx-stage'));
+              if (!ok) {
+                body.innerHTML = `<div class="py-8 text-center space-y-2"><div class="text-5xl">🎞️</div><div class="font-bold">${item.fileName}</div><p class="text-xs text-slate-500 max-w-md mx-auto">Không đọc được cấu trúc slide của tệp này. Bấm Tải xuống để mở bằng PowerPoint.</p></div>`;
+              }
             } else {
               body.innerHTML = `<div class="py-8 text-center space-y-2"><div class="text-5xl">📄</div><div class="font-bold">${item.fileName}</div><p class="text-xs text-slate-500 max-w-md mx-auto">${item.desc || 'Tệp Office đã được lưu trữ an toàn. Bấm Tải xuống để mở bằng PowerPoint, Word hoặc Excel.'}</p></div>`;
             }
@@ -3529,13 +3691,17 @@ Hoàng Đức Mạnh</textarea>
         const rawLink = item.link || '';
         const idMatch = rawLink.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawLink.match(/[?&]id=([a-zA-Z0-9_-]+)/);
         const fid = item.driveFileId || (idMatch ? idMatch[1] : '');
-        const ext = (item.fileName || '').split('.').pop().toLowerCase();
         const isImg = (item.fileMime || '').startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext);
-        const isOffice = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext);
+        const isOffice = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext) || isPpt;
+        const isGoogleSlides = (item.fileMime || '') === 'application/vnd.google-apps.presentation' || rawLink.includes('/presentation/d/');
 
         if (fid) {
-          const driveViewUrl = `https://drive.google.com/file/d/${fid}/view`;
-          const drivePreviewUrl = `https://drive.google.com/file/d/${fid}/preview`;
+          const driveViewUrl = isGoogleSlides
+            ? `https://docs.google.com/presentation/d/${fid}/present`
+            : `https://drive.google.com/file/d/${fid}/view`;
+          const drivePreviewUrl = isGoogleSlides
+            ? `https://docs.google.com/presentation/d/${fid}/embed?start=false&loop=false&delayms=3000`
+            : `https://drive.google.com/file/d/${fid}/preview`;
           const directDlUrl = `https://drive.google.com/uc?export=download&id=${fid}`;
           const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(directDlUrl)}`;
           const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(directDlUrl)}`;
@@ -3552,16 +3718,24 @@ Hoàng Đức Mạnh</textarea>
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
                   <div class="flex flex-wrap items-center gap-1.5">
+                    ${isPptx ? `<button type="button" id="btn-pptx-direct" data-pptx-drive-fid="${fid}" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white hover:bg-emerald-700">⚡ Đọc Slide trực tiếp</button>` : ''}
                     <button type="button" data-switch-iframe="${drivePreviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-brand-600 text-white">🎞️ Trình xem Drive</button>
-                    ${isOffice ? `<button type="button" data-switch-iframe="${officeUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">📊 Office Online (PPT/Word)</button>` : ''}
+                    ${isOffice ? `<button type="button" data-switch-iframe="${officeUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">📊 Office Online</button>` : ''}
                     <button type="button" data-switch-iframe="${gviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">📑 Docs Viewer</button>
                   </div>
                   <a href="${driveViewUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700">↗ Mở xem toàn màn hình</a>
                 </div>
-                <iframe id="repo-pv-iframe" src="${drivePreviewUrl}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white" allow="autoplay; fullscreen" allowfullscreen></iframe>
-                <p class="text-[11px] text-slate-400">Với bài giảng PowerPoint (.pptx/.ppt): dùng <strong>Trình xem Drive</strong> hoặc bấm <strong>↗ Mở xem toàn màn hình</strong> để trình chiếu mượt nhất.</p>
+                <div id="repo-pptx-stage" class="hidden"></div>
+                <div id="repo-iframe-wrap">
+                  <iframe id="repo-pv-iframe" src="${drivePreviewUrl}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+                <p class="text-[11px] text-slate-400">Mẹo với PowerPoint: nếu khung Drive báo lỗi do trình duyệt chặn cookie, hãy bấm <strong>⚡ Đọc Slide trực tiếp</strong> hoặc <strong>↗ Mở xem toàn màn hình</strong>.</p>
                 ${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}
               </div>`;
+
+            if (isPptx) {
+              loadDrivePptxDirect(fid, document.getElementById('repo-pptx-stage'), document.getElementById('repo-iframe-wrap'));
+            }
           }
         } else {
           body.innerHTML = `<div class="py-8 text-center space-y-3"><div class="text-4xl">🔗</div><p class="text-sm">${item.desc || 'Tài liệu được lưu trữ qua liên kết trực tuyến.'}</p><a href="${rawLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700">Mở liên kết ngoài ↗</a></div>`;
@@ -3875,8 +4049,36 @@ Hoàng Đức Mạnh</textarea>
           return;
         }
 
+        const pptxNav = e.target.closest('[data-pptx-nav]');
+        if (pptxNav) {
+          repoPptxIdx += parseInt(pptxNav.dataset.pptxNav, 10) || 0;
+          renderPptxSlideStage(document.getElementById('repo-pptx-stage'));
+          return;
+        }
+
+        const pptxGoto = e.target.closest('[data-pptx-goto]');
+        if (pptxGoto) {
+          repoPptxIdx = parseInt(pptxGoto.dataset.pptxGoto, 10) || 0;
+          renderPptxSlideStage(document.getElementById('repo-pptx-stage'));
+          return;
+        }
+
+        const pptxDriveBtn = e.target.closest('[data-pptx-drive-fid]');
+        if (pptxDriveBtn) {
+          const stageEl = document.getElementById('repo-pptx-stage');
+          const wrapEl = document.getElementById('repo-iframe-wrap');
+          loadDrivePptxDirect(pptxDriveBtn.dataset.pptxDriveFid, stageEl, wrapEl).then(ok => {
+            if (!ok) showToast('Để đọc slide trực tiếp không qua khung Drive, hãy cập nhật hàm getFile trong Code.gs hoặc bấm ↗ Mở xem toàn màn hình.', 'info');
+          });
+          return;
+        }
+
         const swIf = e.target.closest('[data-switch-iframe]');
         if (swIf) {
+          const stageEl = document.getElementById('repo-pptx-stage');
+          const wrapEl = document.getElementById('repo-iframe-wrap');
+          if (stageEl) stageEl.classList.add('hidden');
+          if (wrapEl) wrapEl.classList.remove('hidden');
           const ifr = document.getElementById('repo-pv-iframe');
           if (ifr) ifr.src = swIf.dataset.switchIframe;
           document.querySelectorAll('[data-switch-iframe]').forEach(b => {
