@@ -3412,7 +3412,26 @@ Hoàng Đức Mạnh</textarea>
         desc: document.getElementById('repo-up-desc').value.trim(),
         fileName: repoPendingFile ? repoPendingFile.name : '',
         fileSize: repoPendingFile ? repoPendingFile.size : 0,
-        fileMime: repoPendingFile ? repoPendingFile.type : '',
+        fileMime: repoPendingFile ? (function(f){
+          if (f.type && f.type !== 'application/octet-stream') return f.type;
+          const ext = (f.name.split('.').pop() || '').toLowerCase();
+          const map = {
+            pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            ppt: 'application/vnd.ms-powerpoint',
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            doc: 'application/msword',
+            xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            xls: 'application/vnd.ms-excel',
+            pdf: 'application/pdf',
+            png: 'image/png',
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            webp: 'image/webp',
+            mp4: 'video/mp4',
+            mp3: 'audio/mpeg'
+          };
+          return map[ext] || 'application/octet-stream';
+        })(repoPendingFile) : '',
         hasBlob: false,
         link,
         downloadUrl: '',
@@ -3517,7 +3536,9 @@ Hoàng Đức Mạnh</textarea>
         if (fid) {
           const driveViewUrl = `https://drive.google.com/file/d/${fid}/view`;
           const drivePreviewUrl = `https://drive.google.com/file/d/${fid}/preview`;
-          const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent('https://drive.google.com/uc?export=download&id=' + fid)}`;
+          const directDlUrl = `https://drive.google.com/uc?export=download&id=${fid}`;
+          const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(directDlUrl)}`;
+          const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(directDlUrl)}`;
           const thumbUrl = `https://drive.google.com/thumbnail?id=${fid}&sz=w1600`;
 
           if (isImg) {
@@ -3527,18 +3548,18 @@ Hoàng Đức Mạnh</textarea>
                 ${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}
               </div>`;
           } else {
-            const initialSrc = isOffice ? gviewUrl : drivePreviewUrl;
             body.innerHTML = `
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" data-switch-iframe="${drivePreviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold ${!isOffice ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">📄 Trình xem Drive</button>
-                    <button type="button" data-switch-iframe="${gviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold ${isOffice ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">📑 Docs Viewer (Word/PPT/PDF)</button>
+                    <button type="button" data-switch-iframe="${drivePreviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-brand-600 text-white">🎞️ Trình xem Drive</button>
+                    ${isOffice ? `<button type="button" data-switch-iframe="${officeUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">📊 Office Online (PPT/Word)</button>` : ''}
+                    <button type="button" data-switch-iframe="${gviewUrl}" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">📑 Docs Viewer</button>
                   </div>
-                  <a href="${driveViewUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700">↗ Mở tab mới</a>
+                  <a href="${driveViewUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700">↗ Mở xem toàn màn hình</a>
                 </div>
-                <iframe id="repo-pv-iframe" src="${initialSrc}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white" allow="autoplay"></iframe>
-                <p class="text-[11px] text-slate-400">Nếu khung xem chưa hiện (do trình duyệt chặn cookie hoặc tệp Office nặng), hãy bấm <strong>Docs Viewer</strong> hoặc <strong>↗ Mở tab mới</strong> ở trên.</p>
+                <iframe id="repo-pv-iframe" src="${drivePreviewUrl}" class="w-full h-[55vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                <p class="text-[11px] text-slate-400">Với bài giảng PowerPoint (.pptx/.ppt): dùng <strong>Trình xem Drive</strong> hoặc bấm <strong>↗ Mở xem toàn màn hình</strong> để trình chiếu mượt nhất.</p>
                 ${item.desc ? `<p class="text-xs text-slate-500">${item.desc}</p>` : ''}
               </div>`;
           }
