@@ -2839,16 +2839,62 @@ YÊU CẦU BẮT BUỘC:
       btn.disabled = true;
       btn.textContent = '⏳ AI đang soạn chi tiết SGK...';
       try {
+        const cleanKey = String(apiKey || '').trim();
         const prompt = buildAiKhbdPrompt();
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-          })
-        });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const callModel = async (modelName) => {
+          const cleanModel = modelName.replace(/^models\//, '');
+          return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+            })
+          });
+        };
+
+        const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash-latest'];
+        let resp = null;
+        let lastErrText = '';
+        for (const m of candidateModels) {
+          resp = await callModel(m);
+          if (resp.ok) break;
+          const errJson = await resp.json().catch(() => ({}));
+          lastErrText = errJson?.error?.message || ('HTTP ' + resp.status);
+          if (resp.status !== 404) break;
+        }
+
+        // If all default models returned 404, auto-discover live models available for this API key
+        if (!resp || resp.status === 404) {
+          const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
+          if (listResp.ok) {
+            const listData = await listResp.json();
+            const avail = (listData.models || [])
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => m.name);
+            const preferred = avail.find(n => /gemini-2\.5-flash/i.test(n))
+              || avail.find(n => /gemini-2\.0-flash/i.test(n))
+              || avail.find(n => /flash/i.test(n))
+              || avail.find(n => /gemini/i.test(n));
+            if (preferred) {
+              resp = await callModel(preferred);
+              if (!resp.ok) {
+                const errJson = await resp.json().catch(() => ({}));
+                lastErrText = errJson?.error?.message || ('HTTP ' + resp.status);
+              }
+            }
+          }
+        }
+
+        if (!resp || !resp.ok) {
+          if (resp && (resp.status === 400 || resp.status === 403)) {
+            throw new Error('API Key không hợp lệ hoặc chưa được bật quyền (' + lastErrText + ')');
+          }
+          if (resp && resp.status === 429) {
+            throw new Error('API Key đã hết hạn mức miễn phí tạm thời, thử lại sau 1 phút');
+          }
+          throw new Error(lastErrText || ('HTTP ' + (resp ? resp.status : 'Error')));
+        }
         const data = await resp.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
@@ -4317,6 +4363,15 @@ YÊU CẦU BẮT BUỘC:
       repoPptxObjectUrls = [];
       repoPptxSlides = [];
       repoPptxIdx = 0;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function escapeHtmlSafe(s) {
@@ -7146,6 +7201,8 @@ YÊU CẦU BẮT BUỘC:
           }
         });
       }
+      // Pre-render the 10 textbooks immediately on load
+      renderTextbooksView();
     })();
 
   </script>
