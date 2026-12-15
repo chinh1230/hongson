@@ -689,7 +689,7 @@
               <h1 class="text-xl font-bold flex items-center gap-2">🎒 Soạn KHBD / Giáo án</h1>
               <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Chuẩn Công văn 2345/BGDĐT-GDTH dành riêng cho Tiểu học — sửa trực tiếp, in hoặc tải file Word.</p>
             </div>
-            <button id="lesson-sample-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100">✨ Điền ví dụ mẫu</button>
+            <div class="flex flex-wrap items-center gap-2"><button id="lesson-open-sgk-btn" type="button" onclick="navigateTo('textbooks')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100">📖 Chọn bài từ SGK</button><button id="lesson-sample-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100">✨ Điền ví dụ mẫu</button></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 text-sm">
@@ -1694,6 +1694,68 @@ Hoàng Đức Mạnh</textarea>
           </div>
         </section>
 
+        <!-- ==================== SÁCH GIÁO KHOA ==================== -->
+        <section id="view-textbooks" class="view-section space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold flex items-center gap-2">📖 Sách giáo khoa Điện tử (Lớp 5 — KNTT &amp; Global Success)</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Trọn bộ 10 đầu SGK Lớp 5 đã nạp mục lục &amp; nội dung chi tiết — bấm <strong>Áp dụng vào Soạn KHBD</strong> để tự động soạn giáo án chuẩn 2 cột kèm đáp án.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm">
+                <span>📂 Mở file PDF SGK từ máy</span>
+                <input id="sgk-pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+              </label>
+              <button type="button" onclick="navigateTo('lesson')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">🎒 Về mục Soạn KHBD</button>
+            </div>
+          </div>
+
+          <!-- Local PDF Viewer (hidden until user opens a PDF) -->
+          <div id="sgk-pdf-viewer-box" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                <span>📄</span>
+                <span id="sgk-pdf-filename" class="truncate">Tài liệu PDF</span>
+              </div>
+              <button id="sgk-pdf-close-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 hover:bg-rose-100">✕ Đóng trình xem PDF</button>
+            </div>
+            <iframe id="sgk-pdf-iframe" title="Trình xem PDF SGK" class="w-full h-[540px] bg-slate-100 dark:bg-slate-950"></iframe>
+          </div>
+
+          <!-- Search & Subject Filter Bar -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <input id="sgk-search-input" type="text" placeholder="🔍 Tìm nhanh tên sách, chủ đề hoặc tên bài học (VD: phân số, diện tích tam giác, Điện Biên Phủ, cấu trúc lặp, nhà sáng chế...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div id="sgk-stats-badge" class="shrink-0 px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-semibold flex items-center justify-center">
+                10 cuốn SGK • 250+ bài học
+              </div>
+            </div>
+            <div id="sgk-subject-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Book Shelf Grid -->
+          <div id="sgk-book-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+
+          <!-- Search Results across all lessons (shown when searching) -->
+          <div id="sgk-global-search-results" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-brand-200 dark:border-brand-800 p-4 space-y-2.5"></div>
+
+          <!-- 2-Column Interactive Reader: TOC + Lesson Detail -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Table of Contents -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div id="sgk-toc-header" class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40"></div>
+              <div id="sgk-toc-list" class="max-h-[680px] overflow-y-auto scrollbar-thin divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+
+            <!-- Right: Lesson Content & Apply to KHBD -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+              <div id="sgk-lesson-detail"></div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -1724,6 +1786,7 @@ Hoàng Đức Mạnh</textarea>
     const TOOLS = [
       { id: 'home', group: 'Chính', icon: '🏠', name: 'Trang chủ', desc: 'Tổng quan & truy cập nhanh' },
       { id: 'repo', group: 'Chính', icon: '☁️', name: 'Kho Học Liệu Số', desc: 'Đăng tải, lưu trữ & tìm kiếm bài giảng, KHBD, đề kiểm tra Trường TH Văn Phú' },
+      { id: 'textbooks', group: 'Chính', icon: '📖', name: 'Sách giáo khoa', desc: 'Tủ SGK Lớp 5 (KNTT & Global Success) — xem mục lục, nội dung bài học & áp dụng soạn KHBD' },
       { id: 'lesson', group: 'Soạn bài & Chuyên môn', icon: '🎒', name: 'Soạn KHBD / Giáo án', desc: 'Chuẩn Công văn 2345 Tiểu học (Lớp 1–5), sửa trực tiếp, tải Word' },
       { id: 'weekly', group: 'Soạn bài & Chuyên môn', icon: '🗓️', name: 'Kế hoạch dạy học tuần', desc: 'Lịch báo giảng Thứ 2–Thứ 6, sửa trực tiếp, xuất Word' },
       { id: 'exam', group: 'Soạn bài & Chuyên môn', icon: '📝', name: 'Ma trận & Đề kiểm tra', desc: 'Ma trận 3 mức độ theo Thông tư 27 Tiểu học & khung đề' },
@@ -1984,6 +2047,7 @@ Hoàng Đức Mạnh</textarea>
       if (viewId === 'salary') calculateSalary();
       if (viewId === 'library') renderLibrary();
       if (viewId === 'repo') { renderRepo(); fetchCloudRepo(true); }
+      if (viewId === 'textbooks') renderTextbooksView();
     }
 
     function closeMobileSidebar() {
@@ -2456,6 +2520,23 @@ Hoàng Đức Mạnh</textarea>
       const s = (subject || '').toLowerCase();
       const t = (title || '').toLowerCase();
       const ch = chapter ? ` (${chapter})` : '';
+
+      // 0. If user applied a structured SGK lesson from the Sách giáo khoa tab, use its exact paired plan directly!
+      if (window._activeSgkPlan && window._activeSgkPlan.title === title && window._activeSgkPlan.subject === subject) {
+        const sp = window._activeSgkPlan;
+        const yccd = [...sp.yccd];
+        if (notes && !yccd.some(y => y.includes(notes))) {
+          yccd.push(`<em>Tích hợp / Điều chỉnh:</em> ${escapeHtml(notes)}`);
+        }
+        return {
+          yccd,
+          gvAids: equip ? `${equip}; ${sp.gvAids}` : sp.gvAids,
+          hsAids: sp.hsAids,
+          pageNote: sp.pageNote || '',
+          pairs: sp.pairs,
+          isRealBank: true
+        };
+      }
 
       // 1. If user pasted specific SGK questions/exercises, build exact paired rows from them!
       const userPairs = sgkContent && sgkContent.trim() ? parseUserSgkToPairs(sgkContent, subject) : null;
@@ -5705,6 +5786,1368 @@ YÊU CẦU BẮT BUỘC:
 
       applyUserSessionUI();
     });
+  
+    // ==================== SÁCH GIÁO KHOA ĐIỆN TỬ LỚP 5 (10 CUỐN SGK KNTT & GLOBAL SUCCESS) ====================
+    const SGK_CATALOG = [
+      {
+        id: 'toan-5-1',
+        title: 'Toán 5 – Tập 1',
+        shortTitle: 'Toán 5 Tập 1',
+        subject: 'Toán',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 143,
+        color: 'from-blue-600 to-indigo-700',
+        badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200',
+        icon: '📐',
+        chapters: [
+          { title: 'Chủ đề 1: Ôn tập và bổ sung', lessons: [
+            { title: 'Bài 1: Ôn tập số tự nhiên', page: 6 },
+            { title: 'Bài 2: Ôn tập các phép tính với số tự nhiên', page: 9 },
+            { title: 'Bài 3: Ôn tập phân số', page: 11 },
+            { title: 'Bài 4: Phân số thập phân', page: 14 },
+            { title: 'Bài 5: Ôn tập các phép tính với phân số', page: 20 },
+            { title: 'Bài 6: Cộng, trừ hai phân số khác mẫu số', page: 22 },
+            { title: 'Bài 7: Hỗn số', page: 23 },
+            { title: 'Bài 8: Ôn tập hình học và đo lường', page: 26 },
+            { title: 'Bài 9: Luyện tập chung', page: 29 }
+          ]},
+          { title: 'Chủ đề 2: Số thập phân', lessons: [
+            { title: 'Bài 10: Khái niệm số thập phân', page: 32 },
+            { title: 'Bài 11: So sánh các số thập phân', page: 38 },
+            { title: 'Bài 12: Viết số đo đại lượng dưới dạng số thập phân', page: 42 },
+            { title: 'Bài 13: Làm tròn số thập phân', page: 47 },
+            { title: 'Bài 14: Luyện tập chung', page: 51 }
+          ]},
+          { title: 'Chủ đề 3: Một số đơn vị đo diện tích', lessons: [
+            { title: 'Bài 15: Ki-lô-mét vuông. Héc-ta', page: 53 },
+            { title: 'Bài 16: Các đơn vị đo diện tích', page: 56 },
+            { title: 'Bài 17: Thực hành và trải nghiệm với một số đơn vị đo đại lượng', page: 60 },
+            { title: 'Bài 18: Luyện tập chung', page: 62 }
+          ]},
+          { title: 'Chủ đề 4: Các phép tính với số thập phân', lessons: [
+            { title: 'Bài 19: Phép cộng số thập phân', page: 65 },
+            { title: 'Bài 20: Phép trừ hai số thập phân', page: 68 },
+            { title: 'Bài 21: Phép nhân số thập phân', page: 71 },
+            { title: 'Bài 22: Phép chia số thập phân', page: 76 },
+            { title: 'Bài 23: Nhân, chia số thập phân với 10; 100; 1 000;... hoặc với 0,1; 0,01; 0,001;...', page: 83 },
+            { title: 'Bài 24: Luyện tập chung', page: 88 }
+          ]},
+          { title: 'Chủ đề 5: Một số hình phẳng. Chu vi và diện tích', lessons: [
+            { title: 'Bài 25: Hình tam giác. Diện tích hình tam giác', page: 91 },
+            { title: 'Bài 26: Hình thang. Diện tích hình thang', page: 98 },
+            { title: 'Bài 27: Đường tròn. Chu vi và diện tích hình tròn', page: 105 },
+            { title: 'Bài 28: Thực hành và trải nghiệm đo, vẽ, lắp ghép, tạo hình', page: 113 },
+            { title: 'Bài 29: Luyện tập chung', page: 116 }
+          ]},
+          { title: 'Chủ đề 6: Ôn tập học kì 1', lessons: [
+            { title: 'Bài 30: Ôn tập số thập phân', page: 120 },
+            { title: 'Bài 31: Ôn tập các phép tính với số thập phân', page: 123 },
+            { title: 'Bài 32: Ôn tập một số hình phẳng', page: 127 },
+            { title: 'Bài 33: Ôn tập diện tích, chu vi một số hình phẳng', page: 130 },
+            { title: 'Bài 34: Ôn tập đo lường', page: 133 },
+            { title: 'Bài 35: Ôn tập chung', page: 135 }
+          ]}
+        ]
+      },
+      {
+        id: 'toan-5-2',
+        title: 'Toán 5 – Tập 2',
+        shortTitle: 'Toán 5 Tập 2',
+        subject: 'Toán',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 139,
+        color: 'from-sky-600 to-blue-700',
+        badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
+        icon: '🧮',
+        chapters: [
+          { title: 'Chủ đề 7: Tỉ số và các bài toán liên quan', lessons: [
+            { title: 'Bài 36: Tỉ số. Tỉ số phần trăm', page: 4 },
+            { title: 'Bài 37: Tỉ lệ bản đồ và ứng dụng', page: 8 },
+            { title: 'Bài 38: Tìm hai số khi biết tổng và tỉ số của hai số đó', page: 12 },
+            { title: 'Bài 39: Tìm hai số khi biết hiệu và tỉ số của hai số đó', page: 15 },
+            { title: 'Bài 40: Tìm tỉ số phần trăm của hai số', page: 18 },
+            { title: 'Bài 41: Tìm giá trị phần trăm của một số', page: 21 },
+            { title: 'Bài 42: Máy tính cầm tay', page: 23 },
+            { title: 'Bài 43: Thực hành và trải nghiệm sử dụng máy tính cầm tay', page: 27 },
+            { title: 'Bài 44: Luyện tập chung', page: 28 }
+          ]},
+          { title: 'Chủ đề 8: Thể tích. Đơn vị đo thể tích', lessons: [
+            { title: 'Bài 45: Thể tích của một hình', page: 30 },
+            { title: 'Bài 46: Xăng-ti-mét khối. Đề-xi-mét khối', page: 33 },
+            { title: 'Bài 47: Mét khối', page: 35 },
+            { title: 'Bài 48: Luyện tập chung', page: 38 }
+          ]},
+          { title: 'Chủ đề 9: Diện tích và thể tích của một số hình khối', lessons: [
+            { title: 'Bài 49: Hình khai triển của hình lập phương, hình hộp chữ nhật và hình trụ', page: 40 },
+            { title: 'Bài 50: Diện tích xung quanh và diện tích toàn phần của hình hộp chữ nhật', page: 44 },
+            { title: 'Bài 51: Diện tích xung quanh và diện tích toàn phần của hình lập phương', page: 48 },
+            { title: 'Bài 52: Thể tích của hình hộp chữ nhật', page: 51 },
+            { title: 'Bài 53: Thể tích của hình lập phương', page: 54 },
+            { title: 'Bài 54: Thực hành tính toán và ước lượng thể tích một số hình khối', page: 58 },
+            { title: 'Bài 55: Luyện tập chung', page: 60 }
+          ]},
+          { title: 'Chủ đề 10: Số đo thời gian, vận tốc. Các bài toán liên quan đến chuyển động đều', lessons: [
+            { title: 'Bài 56: Các đơn vị đo thời gian', page: 64 },
+            { title: 'Bài 57: Cộng, trừ số đo thời gian', page: 67 },
+            { title: 'Bài 58: Nhân, chia số đo thời gian với một số', page: 71 },
+            { title: 'Bài 59: Vận tốc của một chuyển động đều', page: 76 },
+            { title: 'Bài 60: Quãng đường, thời gian của một chuyển động đều', page: 78 },
+            { title: 'Bài 61: Thực hành tính toán và ước lượng về vận tốc, quãng đường, thời gian', page: 82 },
+            { title: 'Bài 62: Luyện tập chung', page: 84 }
+          ]},
+          { title: 'Chủ đề 11: Một số yếu tố thống kê và xác suất', lessons: [
+            { title: 'Bài 63: Thu thập, phân loại, sắp xếp các số liệu', page: 87 },
+            { title: 'Bài 64: Biểu đồ hình quạt tròn', page: 90 },
+            { title: 'Bài 65: Tỉ số của số lần lặp lại một sự kiện so với tổng số lần thực hiện', page: 94 },
+            { title: 'Bài 66: Thực hành và trải nghiệm thu thập, phân tích, biểu diễn các số liệu thống kê', page: 96 },
+            { title: 'Bài 67: Luyện tập chung', page: 100 }
+          ]},
+          { title: 'Chủ đề 12: Ôn tập cuối năm', lessons: [
+            { title: 'Bài 68: Ôn tập số tự nhiên, phân số, số thập phân', page: 103 },
+            { title: 'Bài 69: Ôn tập các phép tính với số tự nhiên, phân số, số thập phân', page: 107 },
+            { title: 'Bài 70: Ôn tập tỉ số, tỉ số phần trăm', page: 111 },
+            { title: 'Bài 71: Ôn tập hình học', page: 113 },
+            { title: 'Bài 72: Ôn tập đo lường', page: 119 },
+            { title: 'Bài 73: Ôn tập toán chuyển động đều', page: 121 },
+            { title: 'Bài 74: Ôn tập một số yếu tố thống kê và xác suất', page: 123 },
+            { title: 'Bài 75: Ôn tập chung', page: 128 }
+          ]}
+        ]
+      },
+      {
+        id: 'tv-5-1',
+        title: 'Tiếng Việt 5 – Tập 1',
+        shortTitle: 'Tiếng Việt 5 Tập 1',
+        subject: 'Tiếng Việt',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 171,
+        color: 'from-rose-600 to-pink-700',
+        badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200',
+        icon: '📚',
+        chapters: [
+          { title: 'Chủ điểm 1: Thế giới tuổi thơ (Tuần 1 – 4)', lessons: [
+            { title: 'Bài 1: Thanh âm của gió', page: 8 },
+            { title: 'Bài 2: Cánh đồng hoa', page: 13 },
+            { title: 'Bài 3: Tuổi Ngựa', page: 18 },
+            { title: 'Bài 4: Bến sông tuổi thơ', page: 23 },
+            { title: 'Bài 5: Tiếng hạt nảy mầm', page: 28 },
+            { title: 'Bài 6: Ngôi sao sân cỏ', page: 31 },
+            { title: 'Bài 7: Bộ sưu tập độc đáo', page: 36 },
+            { title: 'Bài 8: Hành tinh kì lạ', page: 41 }
+          ]},
+          { title: 'Chủ điểm 2: Thiên nhiên kì thú (Tuần 5 – 9)', lessons: [
+            { title: 'Bài 9: Trước cổng trời', page: 46 },
+            { title: 'Bài 10: Kì diệu rừng xanh', page: 51 },
+            { title: 'Bài 11: Hang Sơn Đoòng – những điều kì thú', page: 56 },
+            { title: 'Bài 12: Những hòn đảo trên vịnh Hạ Long', page: 60 },
+            { title: 'Bài 13: Mầm non', page: 64 },
+            { title: 'Bài 14: Những ngọn núi nóng rẫy', page: 68 },
+            { title: 'Bài 15: Bài ca về mặt trời', page: 72 },
+            { title: 'Bài 16: Xin chào, Xa-ha-ra', page: 76 },
+            { title: 'Tuần 9: Ôn tập giữa học kì I', page: 80 }
+          ]},
+          { title: 'Chủ điểm 3: Trên con đường học tập (Tuần 10 – 13)', lessons: [
+            { title: 'Bài 17: Thư gửi các học sinh', page: 89 },
+            { title: 'Bài 18: Tấm gương tự học', page: 94 },
+            { title: 'Bài 19: Trải nghiệm để sáng tạo', page: 98 },
+            { title: 'Bài 20: Khổ luyện thành tài', page: 102 },
+            { title: 'Bài 21: Thế giới trong trang sách', page: 105 },
+            { title: 'Bài 22: Từ những câu chuyện ấu thơ', page: 110 },
+            { title: 'Bài 23: Giới thiệu sách Dế Mèn phiêu lưu kí', page: 114 },
+            { title: 'Bài 24: Tinh thần học tập của nhà Phi-lít', page: 117 }
+          ]},
+          { title: 'Chủ điểm 4: Nghệ thuật muôn màu (Tuần 14 – 18)', lessons: [
+            { title: 'Bài 25: Tiếng đàn ba-la-lai-ca trên sông Đà', page: 122 },
+            { title: 'Bài 26: Trí tưởng tượng phong phú', page: 127 },
+            { title: 'Bài 27: Tranh làng Hồ', page: 132 },
+            { title: 'Bài 28: Tập hát quan họ', page: 136 },
+            { title: 'Bài 29: Phim hoạt hình Chú ốc sên bay', page: 140 },
+            { title: 'Bài 30: Nghệ thuật múa ba lê', page: 145 },
+            { title: 'Bài 31: Một ngôi chùa độc đáo', page: 149 },
+            { title: 'Bài 32: Sự tích chú Tễu', page: 153 },
+            { title: 'Tuần 18: Ôn tập cuối học kì I', page: 158 }
+          ]}
+        ]
+      },
+      {
+        id: 'tv-5-2',
+        title: 'Tiếng Việt 5 – Tập 2',
+        shortTitle: 'Tiếng Việt 5 Tập 2',
+        subject: 'Tiếng Việt',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 163,
+        color: 'from-pink-600 to-rose-700',
+        badge: 'bg-pink-100 text-pink-800 dark:bg-pink-900/40 dark:text-pink-200',
+        icon: '✍️',
+        chapters: [
+          { title: 'Chủ điểm 5: Vẻ đẹp cuộc sống (Tuần 19 – 22)', lessons: [
+            { title: 'Bài 1: Tiếng hát của người đá', page: 8 },
+            { title: 'Bài 2: Khúc hát ru những em bé lớn trên lưng mẹ', page: 13 },
+            { title: 'Bài 3: Hạt gạo làng ta', page: 17 },
+            { title: 'Bài 4: Hộp quà màu thiên thanh', page: 22 },
+            { title: 'Bài 5: Giỏ hoa tháng Năm', page: 26 },
+            { title: 'Bài 6: Thư của bố', page: 30 },
+            { title: 'Bài 7: Đoàn thuyền đánh cá', page: 34 },
+            { title: 'Bài 8: Khu rừng của Mát', page: 38 }
+          ]},
+          { title: 'Chủ điểm 6: Hương sắc trăm miền (Tuần 23 – 27)', lessons: [
+            { title: 'Bài 9: Hội thổi cơm thi ở Đồng Vân', page: 43 },
+            { title: 'Bài 10: Những búp chè trên cây cổ thụ', page: 48 },
+            { title: 'Bài 11: Hương cốm mùa thu', page: 53 },
+            { title: 'Bài 12: Vũ điệu trên nền thổ cẩm', page: 57 },
+            { title: 'Bài 13: Đàn t’rưng – tiếng ca đại ngàn', page: 61 },
+            { title: 'Bài 14: Đường quê Đồng Tháp Mười', page: 66 },
+            { title: 'Bài 15: Xuồng ba lá quê tôi', page: 70 },
+            { title: 'Bài 16: Về thăm Đất Mũi', page: 73 },
+            { title: 'Tuần 27: Ôn tập giữa học kì II', page: 77 }
+          ]},
+          { title: 'Chủ điểm 7: Tiếp bước cha ông (Tuần 28 – 31)', lessons: [
+            { title: 'Bài 17: Nghìn năm văn hiến', page: 88 },
+            { title: 'Bài 18: Người thầy của muôn đời', page: 93 },
+            { title: 'Bài 19: Danh y Tuệ Tĩnh', page: 97 },
+            { title: 'Bài 20: Cụ Đồ Chiểu', page: 101 },
+            { title: 'Bài 21: Anh hùng Lao động Trần Đại Nghĩa', page: 106 },
+            { title: 'Bài 22: Bộ đội về làng', page: 109 },
+            { title: 'Bài 23: Về ngôi nhà đang xây', page: 113 },
+            { title: 'Bài 24: Việt Nam quê hương ta', page: 117 }
+          ]},
+          { title: 'Chủ điểm 8: Thế giới của chúng ta (Tuần 32 – 35)', lessons: [
+            { title: 'Bài 25: Bài ca trái đất', page: 122 },
+            { title: 'Bài 26: Những con hạc giấy', page: 126 },
+            { title: 'Bài 27: Một người hùng thầm lặng', page: 130 },
+            { title: 'Bài 28: Giờ Trái Đất', page: 135 },
+            { title: 'Bài 29: Điện thoại di động', page: 140 },
+            { title: 'Bài 30: Thành phố thông minh Mát-xđa', page: 144 },
+            { title: 'Tuần 35: Ôn tập cuối năm học', page: 148 }
+          ]}
+        ]
+      },
+      {
+        id: 'ta-5-1',
+        title: 'Tiếng Anh 5 – Tập 1 (Global Success)',
+        shortTitle: 'Tiếng Anh 5 Tập 1',
+        subject: 'Tiếng Anh',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 83,
+        color: 'from-violet-600 to-purple-700',
+        badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
+        icon: '🇬🇧',
+        chapters: [
+          { title: 'Starter & Units 1 – 5 (Me and My Friends)', lessons: [
+            { title: 'Starter', page: 7 },
+            { title: 'Unit 1: All about me!', page: 10 },
+            { title: 'Unit 2: Our homes', page: 16 },
+            { title: 'Unit 3: My foreign friends', page: 22 },
+            { title: 'Unit 4: Our free-time activities', page: 28 },
+            { title: 'Unit 5: My future job', page: 34 },
+            { title: 'Review 1', page: 40 }
+          ]},
+          { title: 'Units 6 – 10 (Me and My School)', lessons: [
+            { title: 'Unit 6: Our school rooms', page: 44 },
+            { title: 'Unit 7: Our favourite school activities', page: 50 },
+            { title: 'Unit 8: In our classroom', page: 56 },
+            { title: 'Unit 9: Our outdoor activities', page: 62 },
+            { title: 'Unit 10: Our school trip', page: 68 },
+            { title: 'Review 2', page: 74 }
+          ]}
+        ]
+      },
+      {
+        id: 'ta-5-2',
+        title: 'Tiếng Anh 5 – Tập 2 (Global Success)',
+        shortTitle: 'Tiếng Anh 5 Tập 2',
+        subject: 'Tiếng Anh',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 78,
+        color: 'from-purple-600 to-fuchsia-700',
+        badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200',
+        icon: '🗣️',
+        chapters: [
+          { title: 'Units 11 – 15 (Me and My Family)', lessons: [
+            { title: 'Unit 11: Family time', page: 6 },
+            { title: 'Unit 12: Our Tet holiday', page: 12 },
+            { title: 'Unit 13: Our special days', page: 18 },
+            { title: 'Unit 14: Staying healthy', page: 24 },
+            { title: 'Unit 15: Our health', page: 30 },
+            { title: 'Review 3', page: 36 }
+          ]},
+          { title: 'Units 16 – 20 (Me and the World Around)', lessons: [
+            { title: 'Unit 16: Seasons and the weather', page: 40 },
+            { title: 'Unit 17: Stories for children', page: 46 },
+            { title: 'Unit 18: Means of transport', page: 52 },
+            { title: 'Unit 19: Places of interest', page: 58 },
+            { title: 'Unit 20: Our summer holidays', page: 64 },
+            { title: 'Review 4', page: 70 }
+          ]}
+        ]
+      },
+      {
+        id: 'lsdl-5',
+        title: 'Lịch sử và Địa lí 5',
+        shortTitle: 'Lịch sử và Địa lí 5',
+        subject: 'Lịch sử và Địa lí',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 123,
+        color: 'from-amber-600 to-orange-700',
+        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+        icon: '🗺️',
+        chapters: [
+          { title: 'Chủ đề 1: Đất nước và con người Việt Nam', lessons: [
+            { title: 'Bài 1: Vị trí địa lí, lãnh thổ, đơn vị hành chính, Quốc kì, Quốc huy, Quốc ca', page: 5 },
+            { title: 'Bài 2: Thiên nhiên Việt Nam', page: 9 },
+            { title: 'Bài 3: Biển, đảo Việt Nam', page: 16 },
+            { title: 'Bài 4: Dân cư và dân tộc ở Việt Nam', page: 20 }
+          ]},
+          { title: 'Chủ đề 2: Những quốc gia đầu tiên trên lãnh thổ Việt Nam', lessons: [
+            { title: 'Bài 5: Nhà nước Văn Lang, Nhà nước Âu Lạc', page: 25 },
+            { title: 'Bài 6: Vương quốc Phù Nam', page: 29 },
+            { title: 'Bài 7: Vương quốc Chăm-pa', page: 32 }
+          ]},
+          { title: 'Chủ đề 3: Xây dựng và bảo vệ đất nước Việt Nam', lessons: [
+            { title: 'Bài 8: Đấu tranh giành độc lập thời kì Bắc thuộc', page: 36 },
+            { title: 'Bài 9: Triều Lý và việc định đô ở Thăng Long', page: 40 },
+            { title: 'Bài 10: Triều Trần xây dựng đất nước và kháng chiến chống quân Mông – Nguyên xâm lược', page: 44 },
+            { title: 'Bài 11: Ôn tập', page: 50 },
+            { title: 'Bài 12: Khởi nghĩa Lam Sơn và Triều Hậu Lê', page: 51 },
+            { title: 'Bài 13: Triều Nguyễn', page: 56 },
+            { title: 'Bài 14: Cách mạng tháng Tám năm 1945', page: 61 },
+            { title: 'Bài 15: Chiến dịch Điện Biên Phủ năm 1954', page: 65 },
+            { title: 'Bài 16: Chiến dịch Hồ Chí Minh năm 1975', page: 69 },
+            { title: 'Bài 17: Đất nước Đổi mới', page: 72 }
+          ]},
+          { title: 'Chủ đề 4: Các nước láng giềng', lessons: [
+            { title: 'Bài 18: Nước Cộng hoà Nhân dân Trung Hoa (Trung Quốc)', page: 76 },
+            { title: 'Bài 19: Nước Cộng hoà Dân chủ Nhân dân Lào', page: 82 },
+            { title: 'Bài 20: Vương quốc Cam-pu-chia', page: 86 },
+            { title: 'Bài 21: Hiệp hội các quốc gia Đông Nam Á (ASEAN)', page: 90 }
+          ]},
+          { title: 'Chủ đề 5: Tìm hiểu thế giới', lessons: [
+            { title: 'Bài 22: Các châu lục và đại dương trên thế giới', page: 93 },
+            { title: 'Bài 23: Dân số và các chủng tộc chính trên thế giới', page: 98 },
+            { title: 'Bài 24: Văn minh Ai Cập', page: 101 },
+            { title: 'Bài 25: Văn minh Hy Lạp', page: 105 }
+          ]},
+          { title: 'Chủ đề 6: Chung tay xây dựng thế giới', lessons: [
+            { title: 'Bài 26: Xây dựng thế giới xanh – sạch – đẹp', page: 109 },
+            { title: 'Bài 27: Xây dựng thế giới hoà bình', page: 112 },
+            { title: 'Bài 28: Ôn tập', page: 116 }
+          ]}
+        ]
+      },
+      {
+        id: 'tinhoc-5',
+        title: 'Tin học 5',
+        shortTitle: 'Tin học 5',
+        subject: 'Tin học',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 85,
+        color: 'from-cyan-600 to-teal-700',
+        badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-200',
+        icon: '💻',
+        chapters: [
+          { title: 'Chủ đề 1: Máy tính và em', lessons: [
+            { title: 'Bài 1: Em có thể làm gì với máy tính?', page: 5 }
+          ]},
+          { title: 'Chủ đề 2: Mạng máy tính và Internet', lessons: [
+            { title: 'Bài 2: Tìm kiếm thông tin trên website', page: 8 }
+          ]},
+          { title: 'Chủ đề 3: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin', lessons: [
+            { title: 'Bài 3: Tìm kiếm thông tin trong giải quyết vấn đề', page: 14 },
+            { title: 'Bài 4: Cây thư mục', page: 19 }
+          ]},
+          { title: 'Chủ đề 4: Đạo đức, pháp luật và văn hoá trong môi trường số', lessons: [
+            { title: 'Bài 5: Bản quyền nội dung thông tin', page: 24 }
+          ]},
+          { title: 'Chủ đề 5: Ứng dụng tin học', lessons: [
+            { title: 'Bài 6: Định dạng kí tự và bố trí hình ảnh trong văn bản', page: 29 },
+            { title: 'Bài 7: Thực hành soạn thảo văn bản', page: 34 },
+            { title: 'Bài 8A: Làm quen với phần mềm đồ hoạ', page: 37 },
+            { title: 'Bài 9A: Sử dụng phần mềm đồ hoạ tạo sản phẩm số', page: 43 },
+            { title: 'Bài 8B: Làm sản phẩm thủ công theo video hướng dẫn', page: 46 },
+            { title: 'Bài 9B: Thực hành tạo đồ dùng gia đình theo video hướng dẫn', page: 49 }
+          ]},
+          { title: 'Chủ đề 6: Giải quyết vấn đề với sự trợ giúp của máy tính', lessons: [
+            { title: 'Bài 10: Cấu trúc tuần tự', page: 52 },
+            { title: 'Bài 11: Cấu trúc lặp', page: 56 },
+            { title: 'Bài 12: Thực hành sử dụng lệnh lặp', page: 59 },
+            { title: 'Bài 13: Cấu trúc rẽ nhánh', page: 62 },
+            { title: 'Bài 14: Sử dụng biến trong chương trình', page: 67 },
+            { title: 'Bài 15: Sử dụng biểu thức trong chương trình', page: 73 },
+            { title: 'Bài 16: Từ kịch bản đến chương trình', page: 78 }
+          ]}
+        ]
+      },
+      {
+        id: 'congnghe-5',
+        title: 'Công nghệ 5',
+        shortTitle: 'Công nghệ 5',
+        subject: 'Công nghệ',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 55,
+        color: 'from-emerald-600 to-green-700',
+        badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
+        icon: '⚙️',
+        chapters: [
+          { title: 'Phần 1: Công nghệ và đời sống', lessons: [
+            { title: 'Bài 1: Vai trò của công nghệ', page: 6 },
+            { title: 'Bài 2: Nhà sáng chế', page: 9 },
+            { title: 'Bài 3: Tìm hiểu thiết kế', page: 14 },
+            { title: 'Bài 4: Thiết kế sản phẩm', page: 17 },
+            { title: 'Bài 5: Sử dụng điện thoại', page: 19 },
+            { title: 'Bài 6: Sử dụng tủ lạnh', page: 26 }
+          ]},
+          { title: 'Phần 2: Thủ công kĩ thuật', lessons: [
+            { title: 'Bài 7: Lắp ráp mô hình xe điện chạy bằng pin', page: 32 },
+            { title: 'Bài 8: Mô hình máy phát điện gió', page: 38 },
+            { title: 'Bài 9: Mô hình điện mặt trời', page: 44 }
+          ]}
+        ]
+      },
+      {
+        id: 'amnhac-5',
+        title: 'Âm nhạc 5',
+        shortTitle: 'Âm nhạc 5',
+        subject: 'Âm nhạc',
+        bookSet: 'Kết nối tri thức với cuộc sống',
+        grade: 'Lớp 5',
+        pages: 79,
+        color: 'from-fuchsia-600 to-rose-600',
+        badge: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/40 dark:text-fuchsia-200',
+        icon: '🎵',
+        chapters: [
+          { title: 'Chủ đề 1: Khúc ca ngày mới', lessons: [
+            { title: 'LTÂN: Trọng âm, phách, vạch nhịp, ô nhịp; Đọc nhạc Bài số 1', page: 6 },
+            { title: 'Hát: Chim sơn ca (Nhạc và lời: Y Vân)', page: 9 },
+            { title: 'TTÂN: Một số hình thức biểu diễn nhạc cụ (Độc tấu, Song tấu, Tam tấu, Tứ tấu, Hoà tấu)', page: 11 }
+          ]},
+          { title: 'Chủ đề 2: Giai điệu quê hương', lessons: [
+            { title: 'Hát: Lí đất giồng (Dân ca Nam Bộ, lời: Đỗ Minh)', page: 14 },
+            { title: 'Nhạc cụ tiết tấu & giai điệu: Ri-coóc-đơ (nốt Son) / Kèn phím (La, Si, Đô)', page: 16 },
+            { title: 'TTÂN: Đàn nhị & Nghe nhạc: Tình quê hương (Thao Giang)', page: 18 }
+          ]},
+          { title: 'Chủ đề 3: Bay vào tương lai', lessons: [
+            { title: 'LTÂN: Nhịp 2/4; Đọc nhạc Bài số 2', page: 22 },
+            { title: 'Hát: Bay vào tương lai (Nhạc và lời: Nguyễn Văn Hiên)', page: 25 },
+            { title: 'Nghe nhạc: Đường đến trường vui lắm (Lưu Hà An)', page: 27 }
+          ]},
+          { title: 'Chủ đề 4: Chào mùa xuân đến!', lessons: [
+            { title: 'Hát: Duyên dáng mùa xuân (Nhạc và lời: Lê Vinh Phúc)', page: 30 },
+            { title: 'Nhạc cụ: Nốt Đô 2 – Đàn gà con / Noel đầu tiên', page: 31 },
+            { title: 'TTÂN: Câu chuyện về bản xô-nát Ánh trăng (Bét-tô-ven) & Ôn tập HK1', page: 34 }
+          ]},
+          { title: 'Chủ đề 5: Thiên nhiên tươi đẹp', lessons: [
+            { title: 'LTÂN: Nhịp 3/4 (Đếm sao); Đọc nhạc Bài số 3', page: 40 },
+            { title: 'Hát: Em đi giữa biển vàng (Nhạc: Bùi Đình Thảo, thơ: Nguyễn Khoa Đăng)', page: 43 },
+            { title: 'TTÂN: Nhạc sĩ Bùi Đình Thảo và bài hát Sách bút thân yêu ơi', page: 45 }
+          ]},
+          { title: 'Chủ đề 6: Ước mơ tuổi thơ', lessons: [
+            { title: 'Hát: Tuổi hồng ơi (Nhạc và lời: Nguyễn Công Minh)', page: 49 },
+            { title: 'Nhạc cụ: Nốt Rê 2 & Nghe nhạc: Ngôi sao sáng (Dân ca Khmer)', page: 51 }
+          ]},
+          { title: 'Chủ đề 7: Âm nhạc nước ngoài', lessons: [
+            { title: 'LTÂN: Ôn tập nhịp 2/4 và 3/4; Đọc nhạc Bài số 4', page: 56 },
+            { title: 'Hát: Đất nước tươi đẹp sao (Nhạc Ma-lai-xi-a, lời Việt: Vũ Trọng Tường)', page: 59 },
+            { title: 'TTÂN: Bộ trống nước ngoài & Nghe nhạc: Vũ điệu Tây Ban Nha', page: 61 }
+          ]},
+          { title: 'Chủ đề 8: Khúc ca hè về', lessons: [
+            { title: 'Hát: Khúc ca hè về (Nhạc và lời: Bích Liễu)', page: 66 },
+            { title: 'Nhạc cụ: Can Can & Nghe nhạc: Khúc ca bốn mùa (Nguyễn Hải) – Ôn tập cuối năm', page: 67 }
+          ]}
+        ]
+      }
+    ];
+
+    // Rich curated SGK content bank keyed by exact lesson title substring (grounded in the 10 uploaded Grade 5 PDFs)
+    const SGK_LESSON_BANK = {
+      'Bài 4: Phân số thập phân': {
+        yccd: [
+          'Nhận biết được phân số thập phân (phân số có mẫu số là 10, 100, 1 000,...).',
+          'Biết đọc, viết phân số thập phân và chuyển một số phân số thành phân số thập phân.',
+          'Vận dụng giải các bài toán thực tế liên quan đến phân số thập phân.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 14), bảng phụ, thẻ phân số, máy chiếu.',
+        hsAids: 'SGK Toán 5 Tập 1, vở ô li, bảng con.',
+        warmup: ['GV tổ chức trò chơi "Nhìn nhanh – Đọc đúng": chiếu các phân số 3/10; 7/100; 21/1000 và hỏi: Mẫu số của các phân số này có đặc điểm gì giống nhau?', 'HS quan sát và trả lời: Các phân số 3/10; 7/100; 21/1000 đều có mẫu số là 10, 100, 1 000.'],
+        discover: ['GV giới thiệu khái niệm: Các phân số có mẫu số là 10, 100, 1 000,... gọi là phân số thập phân. Yêu cầu HS nêu cách chuyển 3/5 và 7/25 thành phân số thập phân.', 'HS thực hiện: 3/5 = (3 × 2)/(5 × 2) = 6/10; 7/25 = (7 × 4)/(25 × 4) = 28/100.'],
+        exercises: [
+          ['Bài 1 (SGK tr. 14): Trong các phân số 3/10; 4/20; 17/100; 9/50; 25/1000, những phân số nào là phân số thập phân?', 'Các phân số thập phân là: 3/10; 17/100; 25/1000 (vì có mẫu số là 10, 100, 1 000).'],
+          ['Bài 2 (SGK tr. 14): Chuyển các phân số sau thành phân số thập phân: 1/2; 2/5; 9/25; 11/200.', '1/2 = 5/10; 2/5 = 4/10; 9/25 = 36/100; 11/200 = 55/1000.'],
+          ['Bài 3 (SGK tr. 15): Viết phân số thập phân thích hợp: 7 dm = ... m; 9 cm = ... m; 23 g = ... kg.', '7 dm = 7/10 m; 9 cm = 9/100 m; 23 g = 23/1000 kg.']
+        ]
+      },
+      'Bài 10: Khái niệm số thập phân': {
+        yccd: [
+          'Nhận biết được khái niệm ban đầu về số thập phân (gồm phần nguyên và phần thập phân, ngăn cách bởi dấu phẩy).',
+          'Đọc, viết được các số thập phân đơn giản và chuyển phân số thập phân sang số thập phân.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 32), thước mét, bảng cấu tạo số thập phân.',
+        hsAids: 'SGK Toán 5 Tập 1, vở, bảng con.',
+        warmup: ['GV hỏi: 1 dm bằng mấy phần của 1 m? 1 cm bằng mấy phần của 1 m?', 'HS trả lời: 1 dm = 1/10 m; 1 cm = 1/100 m.'],
+        discover: ['GV giới thiệu: 1/10 m còn viết là 0,1 m (đọc là không phẩy một mét); 1/100 m viết là 0,01 m. Hỏi: Số 3,25 gồm những phần nào?', 'HS nêu: Số 3,25 gồm phần nguyên là 3 và phần thập phân là 25 (2 phần mười, 5 phần trăm), đọc là "ba phẩy hai mươi lăm".'],
+        exercises: [
+          ['Bài 1 (SGK tr. 33): Viết các phân số thập phân 7/10; 23/100; 5/1000 dưới dạng số thập phân.', '7/10 = 0,7; 23/100 = 0,23; 5/1000 = 0,005.'],
+          ['Bài 2 (SGK tr. 34): Đọc các số thập phân 4,8; 12,05; 0,309 và nêu phần nguyên, phần thập phân.', '4,8 (bốn phẩy tám: phần nguyên 4, phần thập phân 8); 12,05 (mười hai phẩy không năm: phần nguyên 12, phần thập phân 05); 0,309 (không phẩy ba trăm linh chín).']
+        ]
+      },
+      'Bài 19: Phép cộng số thập phân': {
+        yccd: [
+          'Thực hiện được phép cộng hai số thập phân bằng cách đặt tính thẳng dấu phẩy.',
+          'Vận dụng phép cộng số thập phân để giải các bài toán thực tế.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 65), bảng phụ, thẻ tính.',
+        hsAids: 'SGK Toán 5 Tập 1, bảng con, vở ô li.',
+        warmup: ['GV cho HS tính nhẩm nhanh: 24 + 18 = ?; 135 + 47 = ?', 'HS tính và nêu kết quả: 24 + 18 = 42; 135 + 47 = 182.'],
+        discover: ['GV nêu bài toán SGK: Đoạn dây thứ nhất dài 1,84 m, đoạn thứ hai dài 2,45 m. Hỏi cả hai đoạn dài bao nhiêu mét? GV hướng dẫn đặt tính thẳng dấu phẩy.', 'HS thực hiện: 1,84 + 2,45 = 4,29 (m). Rút ra quy tắc: Đặt tính thẳng dấu phẩy, cộng như số tự nhiên, viết dấu phẩy ở tổng thẳng cột.'],
+        exercises: [
+          ['Bài 1 (SGK tr. 66): Đặt tính rồi tính: a) 3,7 + 4,5; b) 15,8 + 6,42; c) 0,75 + 2,9.', 'a) 3,7 + 4,5 = 8,2; b) 15,8 + 6,42 = 22,22; c) 0,75 + 2,9 = 3,65.'],
+          ['Bài 2 (SGK tr. 66): Một thùng gạo buổi sáng bán 12,5 kg, buổi chiều bán 18,75 kg. Hỏi cả ngày bán được bao nhiêu ki-lô-gam gạo?', 'Bài giải: Cả ngày bán được số ki-lô-gam gạo là: 12,5 + 18,75 = 31,25 (kg). Đáp số: 31,25 kg.']
+        ]
+      },
+      'Bài 25: Hình tam giác. Diện tích hình tam giác': {
+        yccd: [
+          'Nhận biết được hình tam giác, đáy và đường cao tương ứng của hình tam giác.',
+          'Xây dựng được quy tắc và tính được diện tích hình tam giác: S = (a × h) / 2.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 91), 2 hình tam giác bằng nhau bằng bìa, kéo, ê ke.',
+        hsAids: 'SGK Toán 5 Tập 1, giấy màu, kéo, thước ê ke.',
+        warmup: ['GV cho HS nhắc lại công thức tính diện tích hình chữ nhật có chiều dài a, chiều rộng b.', 'HS trả lời: S = a × b (cùng đơn vị đo).'],
+        discover: ['GV hướng dẫn HS cắt ghép hai hình tam giác bằng nhau tạo thành hình chữ nhật có chiều dài a (đáy), chiều rộng h (chiều cao). Hỏi: Diện tích 1 hình tam giác bằng mấy phần diện tích hình chữ nhật?', 'HS kết luận: Diện tích hình tam giác bằng nửa diện tích hình chữ nhật: S = (a × h) / 2 (muốn tính diện tích hình tam giác ta lấy độ dài đáy nhân với chiều cao cùng đơn vị đo rồi chia cho 2).'],
+        exercises: [
+          ['Bài 1 (SGK tr. 95): Tính diện tích hình tam giác có: a) Độ dài đáy 8 cm và chiều cao 6 cm; b) Độ dài đáy 2,3 dm và chiều cao 1,2 dm.', 'a) S = (8 × 6) / 2 = 24 (cm²). b) S = (2,3 × 1,2) / 2 = 1,38 (dm²).'],
+          ['Bài 2 (SGK tr. 96): Tính diện tích hình tam giác có độ dài đáy 5 m và chiều cao 24 dm.', 'Đổi 24 dm = 2,4 m. Diện tích hình tam giác là: (5 × 2,4) / 2 = 6 (m²). Đáp số: 6 m².']
+        ]
+      },
+      'Bài 36: Tỉ số. Tỉ số phần trăm': {
+        yccd: [
+          'Nhận biết được tỉ số và tỉ số phần trăm của hai đại lượng cùng loại.',
+          'Đọc, viết được tỉ số phần trăm (kí hiệu %) và chuyển phân số thập phân có mẫu số 100 sang tỉ số phần trăm.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 2 (tr. 4), hình vuông chia 100 ô vuông bằng nhau.',
+        hsAids: 'SGK Toán 5 Tập 2, vở ô li, bảng con.',
+        warmup: ['GV nêu: Lớp 5A có 15 bạn nam và 20 bạn nữ. Tỉ số của số bạn nam và số bạn nữ viết như thế nào?', 'HS trả lời: Tỉ số là 15 : 20 hay 15/20 (rút gọn là 3/4).'],
+        discover: ['GV chiếu hình vuông 100 ô, tô màu 25 ô. Hỏi: Số ô tô màu chiếm bao nhiêu phần trăm hình vuông?', 'HS trả lời: 25/100 = 25% (đọc là hai mươi lăm phần trăm).'],
+        exercises: [
+          ['Bài 1 (SGK tr. 5): Viết các phân số sau dưới dạng tỉ số phần trăm: 7/100; 45/100; 3/4; 2/5.', '7/100 = 7%; 45/100 = 45%; 3/4 = 75/100 = 75%; 2/5 = 40/100 = 40%.'],
+          ['Bài 2 (SGK tr. 6): Một vườn cây có 100 cây, trong đó có 35 cây cam. Tìm tỉ số phần trăm số cây cam so với tổng số cây trong vườn.', 'Tỉ số phần trăm số cây cam so với tổng số cây là: 35 / 100 = 35%. Đáp số: 35%.']
+        ]
+      },
+      'Bài 59: Vận tốc của một chuyển động đều': {
+        yccd: [
+          'Nhận biết được khái niệm vận tốc và đơn vị đo vận tốc (km/giờ, m/giây, m/phút).',
+          'Biết tính vận tốc của một chuyển động đều theo công thức v = s : t.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 2 (tr. 76), bảng phụ, hình ảnh đồng hồ công-tơ-mét.',
+        hsAids: 'SGK Toán 5 Tập 2, vở ô li, máy tính/bảng con.',
+        warmup: ['GV hỏi: Bạn An đi xe đạp 12 km hết 1 giờ, bạn Bình đi 15 km hết 1 giờ. Ai đi nhanh hơn?', 'HS trả lời: Bạn Bình đi nhanh hơn vì trong cùng 1 giờ bạn Bình đi được quãng đường dài hơn (15 km > 12 km).'],
+        discover: ['GV nêu bài toán SGK: Một ô tô đi được quãng đường 170 km hết 4 giờ. Trung bình mỗi giờ ô tô đi được bao nhiêu ki-lô-mét?', 'HS tính: 170 : 4 = 42,5 (km/giờ). Rút ra công thức: Muốn tính vận tốc ta lấy quãng đường chia cho thời gian: v = s : t.'],
+        exercises: [
+          ['Bài 1 (SGK tr. 77): Một người đi xe máy trong 3 giờ đi được 105 km. Tính vận tốc của người đi xe máy.', 'Bài giải: Vận tốc của người đi xe máy là: 105 : 3 = 35 (km/giờ). Đáp số: 35 km/giờ.'],
+          ['Bài 2 (SGK tr. 77): Một con đà điểu chạy được 5 250 m trong 5 phút. Tính vận tốc chạy của đà điểu (m/phút).', 'Bài giải: Vận tốc chạy của đà điểu là: 5 250 : 5 = 1 050 (m/phút). Đáp số: 1 050 m/phút.']
+        ]
+      },
+      'Bài 1: Vai trò của công nghệ': {
+        yccd: [
+          'Trình bày được vai trò của sản phẩm công nghệ trong đời sống (học tập, sinh hoạt, sản xuất, giải trí).',
+          'Nhận biết được những mặt trái khi sử dụng công nghệ không đúng cách (lệ thuộc, hạn chế giao tiếp, ảnh hưởng sức khoẻ, mất an toàn thông tin).'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 6), tranh ảnh xe đạp, tủ lạnh, máy cày, máy tính, máy đóng nút chai, cây cảnh.',
+        hsAids: 'SGK Công nghệ 5, vở ghi, phiếu học tập.',
+        warmup: ['GV chiếu 6 hình SGK tr. 6 (xe đạp, tủ lạnh, máy cày, máy tính, máy đóng nút chai, hoa cây cảnh) và hỏi: Sản phẩm nào là sản phẩm công nghệ, sản phẩm nào là đối tượng tự nhiên?', 'HS phân loại: Sản phẩm công nghệ gồm xe đạp, tủ lạnh, máy cày, máy tính, máy đóng nút chai; đối tượng tự nhiên là hoa và cây cảnh.'],
+        discover: ['GV yêu cầu HS thảo luận nhóm nêu vai trò của các sản phẩm công nghệ quen thuộc trong gia đình và nhà trường.', 'HS trình bày: Tủ lạnh bảo quản thức ăn; máy tính hỗ trợ học tập, tìm thông tin; máy cày giúp nông dân làm đất nhanh, giảm sức lao động; xe đạp giúp đi lại thuận tiện.'],
+        exercises: [
+          ['Câu 1 (SGK tr. 7): Kể tên những mặt trái có thể xảy ra nếu lạm dụng thiết bị công nghệ (điện thoại, máy tính)?', 'Lệ thuộc vào công nghệ; hạn chế giao tiếp trực tiếp với người thân, bạn bè; ảnh hưởng thị lực và sức khoẻ; nguy cơ mất an toàn thông tin cá nhân trên mạng.'],
+          ['Câu 2 (SGK tr. 8): Em cần làm gì để sử dụng công nghệ an toàn, hiệu quả?', 'Sử dụng đúng mục đích học tập, giới hạn thời gian hợp lí, giữ khoảng cách nhìn an toàn và không chia sẻ thông tin cá nhân cho người lạ.']
+        ]
+      },
+      'Bài 2: Nhà sáng chế': {
+        yccd: [
+          'Nêu được vai trò của sáng chế trong đời sống và sự phát triển của công nghệ.',
+          'Nêu được lịch sử sáng chế ra sản phẩm công nghệ tiêu biểu của các nhà sáng chế nổi tiếng.'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 9), thẻ chân dung 4 nhà sáng chế (Giêm Oát, A-lếch-xan-đơ Gra-ham Beo, Tô-mát Ê-đi-xơn, Các Ben).',
+        hsAids: 'SGK Công nghệ 5, vở ghi.',
+        warmup: ['GV hỏi: Để có bóng đèn điện thắp sáng hay điện thoại liên lạc hôm nay, ai là người đã tìm ra chúng đầu tiên?', 'HS trả lời: Các nhà khoa học, nhà sáng chế đã dày công nghiên cứu, chế tạo ra chúng.'],
+        discover: ['GV tổ chức ghép cặp 4 nhà sáng chế với sản phẩm và năm sáng chế theo SGK tr. 10–11.', 'HS ghép đúng: 1) Giêm Oát – Động cơ hơi nước (1784); 2) A-lếch-xan-đơ Gra-ham Beo – Điện thoại (1876); 3) Tô-mát Ê-đi-xơn – Bóng đèn sợi đốt (1879); 4) Các Ben – Ô tô (1886).'],
+        exercises: [
+          ['Câu 1 (SGK tr. 12): Nhà sáng chế cần có những phẩm chất gì để tạo ra sản phẩm có ích cho xã hội?', 'Có trí tò mò khoa học, óc quan sát, tư duy sáng tạo, kiên trì vượt khó và không nản chí trước thất bại.'],
+          ['Câu 2 (SGK tr. 13): Nếu được làm nhà sáng chế nhí, em muốn sáng chế sản phẩm gì phục vụ học tập hoặc bảo vệ môi trường?', 'HS nêu ý tưởng sáng tạo (VD: robot thu gom rác nhựa ở sân trường, hộp bút thông minh nhắc ngồi đúng tư thế...).']
+        ]
+      },
+      'Bài 5: Sử dụng điện thoại': {
+        yccd: [
+          'Trình bày được tác dụng của điện thoại và nhận biết các bộ phận cơ bản của điện thoại.',
+          'Ghi nhớ các số điện thoại khẩn cấp (111, 112, 113, 114, 115) và thực hiện được 4 bước gọi điện thoại đúng quy tắc giao tiếp.'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 19), mô hình/hình ảnh điện thoại, bảng số khẩn cấp.',
+        hsAids: 'SGK Công nghệ 5, phiếu tình huống.',
+        warmup: ['GV hỏi: Khi cần gọi báo cháy hoặc cấp cứu y tế, em sẽ bấm số điện thoại nào?', 'HS trả lời: Báo cháy bấm 114; cấp cứu y tế bấm 115.'],
+        discover: ['GV hướng dẫn HS tìm hiểu bảng 5 số điện thoại khẩn cấp và 4 bước thực hiện cuộc gọi trong SGK tr. 21–22.', 'HS ghi nhớ: 111 (Tổng đài bảo vệ trẻ em), 112 (Tìm kiếm cứu nạn), 113 (Công an), 114 (Cứu hoả), 115 (Cấp cứu y tế). 4 bước gọi: B1 Mở ứng dụng gọi → B2 Bấm số/chọn danh bạ → B3 Nhấn nút gọi & trao đổi → B4 Nhấn kết thúc.'],
+        exercises: [
+          ['Câu 1 (SGK tr. 23): Nêu các quy tắc giao tiếp lịch sự khi gọi điện thoại.', 'Nói năng lễ phép, rõ ràng, ngắn gọn; tự giới thiệu tên khi gọi; không gọi vào giờ nghỉ ngơi (trưa, đêm khuya) trừ trường hợp khẩn cấp; không trêu đùa gọi vào số khẩn cấp.'],
+          ['Câu 2 (SGK tr. 24): Xử lí tình huống: Khi thấy khói lửa bốc lên từ nhà hàng xóm, em làm gì?', 'Báo ngay cho người lớn xung quanh và gọi số 114 (Cảnh sát Phòng cháy chữa cháy), cung cấp rõ địa chỉ xảy ra cháy.']
+        ]
+      },
+      'Bài 7: Lắp ráp mô hình xe điện chạy bằng pin': {
+        yccd: [
+          'Kể tên được các bộ phận chính và 18 chi tiết trong bộ lắp ghép mô hình xe điện chạy bằng pin.',
+          'Lắp ráp được mô hình xe điện chạy bằng pin theo đúng quy trình 4 bước và vận hành thử nghiệm thành công.'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 32), bộ lắp ghép kĩ thuật lớp 5, pin AA, tua-vít, cờ-lê.',
+        hsAids: 'SGK Công nghệ 5, bộ dụng cụ lắp ghép mô hình xe điện chạy pin.',
+        warmup: ['GV cho chạy thử 1 mô hình xe điện chạy pin đã lắp sẵn và hỏi: Nhờ đâu xe có thể tự di chuyển trên bàn?', 'HS quan sát và trả lời: Nhờ năng lượng điện từ pin làm quay động cơ điện, truyền chuyển động tới bánh xe.'],
+        discover: ['GV hướng dẫn HS kiểm tra đủ 18 chi tiết (tấm lớn, thanh thẳng, bánh xe, trục, động cơ, giá lắp pin, công tắc, dây điện...) và đọc quy trình lắp ráp 4 bước SGK tr. 34–36.', 'HS nêu 4 bước: B1 Lắp khung xe và giá đỡ động cơ → B2 Lắp bánh xe và trục truyền động → B3 Lắp hộp pin, công tắc và nối dây mạch điện → B4 Kiểm tra, bật công tắc cho xe chạy thử.'],
+        exercises: [
+          ['Thực hành (SGK tr. 36): Thực hiện lắp ráp mô hình xe điện chạy bằng pin theo nhóm 4 trong 20 phút.', 'HS phân công nhau lắp khung, bắt ốc vít chắc chắn, lắp đúng cực pin (+/–) và bật công tắc kiểm tra xe chạy thẳng, êm.'],
+          ['Câu hỏi đánh giá (SGK tr. 37): Nếu bật công tắc mà xe chạy lùi thay vì chạy tiến, em xử lí thế nào?', 'Đảo ngược hai đầu dây nối với động cơ (hoặc đảo chiều cực pin) để động cơ quay ngược lại, giúp xe chạy tiến.']
+        ]
+      },
+      'Bài 8: Mô hình máy phát điện gió': {
+        yccd: [
+          'Mô tả được cách tạo ra điện từ gió (năng lượng gió làm quay cánh quạt → quay máy phát điện → tạo ra dòng điện làm sáng đèn LED).',
+          'Lắp ráp được mô hình máy phát điện gió gồm 14 chi tiết theo 4 bước an toàn, chắc chắn.'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 38), bộ lắp ghép mô hình máy phát điện gió (14 chi tiết), quạt điện nhỏ.',
+        hsAids: 'SGK Công nghệ 5, bộ lắp ghép kĩ thuật lớp 5.',
+        warmup: ['GV chiếu hình ảnh cánh đồng điện gió Bạc Liêu / Ninh Thuận và hỏi: Các tua-bin khổng lồ này dùng để làm gì?', 'HS trả lời: Dùng sức gió để tạo ra điện năng sạch phục vụ đời sống và sản xuất.'],
+        discover: ['GV giải thích nguyên lí biến đổi năng lượng: Năng lượng gió → Động năng cánh quạt → Điện năng ở máy phát → Quang năng làm sáng đèn LED.', 'HS kiểm tra 14 chi tiết và trình bày 4 bước lắp ráp theo SGK tr. 40–42: B1 Lắp trụ đỡ → B2 Lắp máy phát và cánh quạt → B3 Nối dây đèn LED → B4 Thử nghiệm trước gió.'],
+        exercises: [
+          ['Thực hành (SGK tr. 42): Lắp ráp mô hình máy phát điện gió và thử nghiệm độ sáng đèn LED ở các mức gió khác nhau.', 'HS lắp hoàn chỉnh mô hình; khi gió thổi mạnh hơn, cánh quạt quay nhanh hơn và đèn LED sáng rõ hơn.'],
+          ['Câu hỏi vận dụng (SGK tr. 43): Nêu ưu điểm của năng lượng gió đối với môi trường.', 'Là nguồn năng lượng tái tạo, sạch, không thải khí gây ô nhiễm môi trường.']
+        ]
+      },
+      'Bài 9: Mô hình điện mặt trời': {
+        yccd: [
+          'Mô tả được cách tạo ra điện từ ánh sáng mặt trời (tấm pin mặt trời biến đổi quang năng thành điện năng).',
+          'Lắp ráp được mô hình điện mặt trời gồm 13 chi tiết theo 4 bước và thử nghiệm dưới ánh nắng.'
+        ],
+        gvAids: 'SGK Công nghệ 5 (tr. 44), bộ lắp ghép mô hình điện mặt trời (13 chi tiết), tấm pin mặt trời mini, đèn LED.',
+        hsAids: 'SGK Công nghệ 5, bộ dụng cụ lắp ghép.',
+        warmup: ['GV hỏi: Em đã nhìn thấy những tấm pin màu xanh đậm lắp trên mái nhà hoặc cột đèn đường chưa? Chúng có tác dụng gì?', 'HS trả lời: Đó là tấm pin mặt trời dùng để hấp thụ ánh sáng mặt trời tạo ra điện.'],
+        discover: ['GV giới thiệu 13 chi tiết và quy trình 4 bước lắp ráp mô hình điện mặt trời (SGK tr. 46–48).', 'HS trình bày: B1 Lắp giá đỡ tấm pin → B2 Gắn tấm pin mặt trời → B3 Nối dây điện với đèn LED/động cơ → B4 Đưa ra ánh sáng mặt trời kiểm tra.'],
+        exercises: [
+          ['Thực hành (SGK tr. 48): Lắp ráp mô hình điện mặt trời và so sánh độ sáng đèn khi che bớt tấm pin và khi chiếu sáng trực tiếp.', 'Khi ánh sáng chiếu trực tiếp vào tấm pin thì đèn sáng mạnh; khi che bớt tấm pin thì đèn yếu dần hoặc tắt.']
+        ]
+      },
+      'Bài 1: Vị trí địa lí, lãnh thổ, đơn vị hành chính, Quốc kì, Quốc huy, Quốc ca': {
+        yccd: [
+          'Xác định được vị trí địa lí của Việt Nam trên bản đồ (nằm ở khu vực Đông Nam Á, phía đông bán đảo Đông Dương).',
+          'Nêu được ý nghĩa của Quốc kì, Quốc huy và Quốc ca nước Cộng hoà Xã hội Chủ nghĩa Việt Nam.'
+        ],
+        gvAids: 'SGK Lịch sử và Địa lí 5 (tr. 5), Bản đồ hành chính Việt Nam, hình ảnh Quốc kì, Quốc huy, bản nhạc Tiến quân ca.',
+        hsAids: 'SGK Lịch sử và Địa lí 5, tập bản đồ, vở ghi.',
+        warmup: ['GV cho cả lớp nghe đoạn đầu bài Tiến quân ca và hỏi: Bài hát này là gì? Do nhạc sĩ nào sáng tác?', 'HS trả lời: Bài Quốc ca Việt Nam (Tiến quân ca) do nhạc sĩ Văn Cao sáng tác.'],
+        discover: ['GV treo bản đồ Việt Nam, yêu cầu HS chỉ phần đất liền, các nước tiếp giáp (Trung Quốc, Lào, Cam-pu-chia), Biển Đông và hai quần đảo Hoàng Sa, Trường Sa.', 'HS lên bảng chỉ bản đồ: Phía Bắc giáp Trung Quốc; phía Tây giáp Lào và Cam-pu-chia; phía Đông và Nam giáp Biển Đông rộng lớn với quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hoà).'],
+        exercises: [
+          ['Câu 1 (SGK tr. 7): Nêu ý nghĩa màu sắc và hình ảnh trên Quốc kì Việt Nam.', 'Nền đỏ tượng trưng cho màu cách mạng, màu máu của các anh hùng liệt sĩ; ngôi sao vàng năm cánh tượng trưng cho linh hồn dân tộc và sự đoàn kết 5 tầng lớp nhân dân (sĩ, nông, công, thương, binh).'],
+          ['Câu 2 (SGK tr. 8): Nêu thái độ cần có khi chào cờ và hát Quốc ca.', 'Đứng nghiêm trang, mắt hướng về lá Quốc kì, hát Quốc ca rõ ràng, trang nghiêm với lòng tự hào dân tộc.']
+        ]
+      },
+      'Bài 15: Chiến dịch Điện Biên Phủ năm 1954': {
+        yccd: [
+          'Kể lại được diễn biến chính của Chiến dịch Điện Biên Phủ năm 1954 (56 ngày đêm từ 13/3 đến 7/5/1954) và các tấm gương anh hùng (Phan Đình Giót, Tô Vĩnh Diện, Bế Văn Đàn...).',
+          'Nêu được ý nghĩa lịch sử to lớn của chiến thắng Điện Biên Phủ "lừng lẫy năm châu, chấn động địa cầu".'
+        ],
+        gvAids: 'SGK Lịch sử và Địa lí 5 (tr. 65), Lược đồ Chiến dịch Điện Biên Phủ, tranh ảnh kéo pháo, lá cờ Quyết chiến Quyết thắng trên hầm Đờ Cát.',
+        hsAids: 'SGK Lịch sử và Địa lí 5, vở ghi.',
+        warmup: ['GV chiếu hình ảnh lá cờ tung bay trên nóc hầm Đờ Cát và hỏi: Bức ảnh lịch sử này gắn với chiến thắng vĩ đại nào của dân tộc ta?', 'HS trả lời: Chiến thắng Điện Biên Phủ ngày 7 tháng 5 năm 1954.'],
+        discover: ['GV yêu cầu HS đọc SGK tr. 66–68, tóm tắt 3 đợt tiến công của quân ta dưới sự chỉ huy của Đại tướng Võ Nguyên Giáp.', 'HS trình bày: Đợt 1 (13/3–17/3/1954) tiêu diệt cụm cứ điểm Him Lam, Độc Lập; Đợt 2 (30/3–26/4/1954) đánh chiếm các cứ điểm phía Đông (đồi A1, C1); Đợt 3 (1/5–7/5/1954) tổng công kích, 17h30 ngày 7/5/1954 bắt sống tướng Đờ Cát.'],
+        exercises: [
+          ['Câu 1 (SGK tr. 68): Kể tên một số anh hùng tiêu biểu trong Chiến dịch Điện Biên Phủ.', 'Anh hùng Tô Vĩnh Diện (lấy thân mình chèn pháo), Phan Đình Giót (lấy thân mình lấp lỗ châu mai), Bế Văn Đàn (lấy vai làm giá súng).'],
+          ['Câu 2 (SGK tr. 68): Nêu ý nghĩa lịch sử của Chiến thắng Điện Biên Phủ năm 1954.', 'Đập tan tập đoàn cứ điểm mạnh nhất của thực dân Pháp, buộc Pháp kí Hiệp định Giơ-ne-vơ, kết thúc thắng lợi cuộc kháng chiến chống Pháp 9 năm trường kì.']
+        ]
+      },
+      'Bài 10: Cấu trúc tuần tự': {
+        yccd: [
+          'Nhận biết được cấu trúc tuần tự trong chương trình (các lệnh thực hiện lần lượt từ trên xuống dưới).',
+          'Viết và chạy được chương trình Scratch đơn giản sử dụng cấu trúc tuần tự.'
+        ],
+        gvAids: 'SGK Tin học 5 (tr. 52), máy tính cài phần mềm Scratch, máy chiếu.',
+        hsAids: 'SGK Tin học 5, máy tính thực hành Scratch.',
+        warmup: ['GV hỏi: Buổi sáng đi học, em thực hiện các việc: thức dậy, đánh răng rửa mặt, ăn sáng, đến trường theo thứ tự nào? Có thể đảo lộn được không?', 'HS trả lời: Phải thực hiện lần lượt từng bước theo đúng thứ tự từ đầu đến cuối.'],
+        discover: ['GV mở Scratch, ghép nối 4 khối lệnh tuần tự cho nhân vật Mèo di chuyển và nói "Xin chào!". Hỏi: Máy tính thực hiện các lệnh này như thế nào?', 'HS nhận xét: Máy tính thực hiện lần lượt từng lệnh theo đúng thứ tự ghép từ trên xuống dưới — đó là cấu trúc tuần tự.'],
+        exercises: [
+          ['Thực hành (SGK tr. 54): Tạo chương trình Scratch khi nhấn cờ xanh, nhân vật di chuyển 100 bước, xoay phải 90 độ rồi nói "Chào lớp 5!".', 'HS ghép đúng 4 khối lệnh: [Khi bấm vào cờ xanh] → [Di chuyển 100 bước] → [Xoay phải 90 độ] → [Nói "Chào lớp 5!" trong 2 giây] và chạy thử thành công.']
+        ]
+      },
+      'Bài 11: Cấu trúc lặp': {
+        yccd: [
+          'Nhận biết được khi nào cần sử dụng cấu trúc lặp trong chương trình để câu lệnh ngắn gọn, tránh viết lặp lại.',
+          'Sử dụng được khối lệnh lặp (Lặp lại n lần, Liên tục) trong Scratch để vẽ hình cơ bản.'
+        ],
+        gvAids: 'SGK Tin học 5 (tr. 56), máy tính cài Scratch, máy chiếu.',
+        hsAids: 'SGK Tin học 5, máy tính thực hành Scratch.',
+        warmup: ['GV hỏi: Để vẽ một hình vuông có 4 cạnh bằng nhau, ta phải lặp lại thao tác "đi thẳng + xoay phải 90 độ" mấy lần?', 'HS trả lời: Lặp lại đúng 4 lần.'],
+        discover: ['GV so sánh 2 đoạn lệnh vẽ hình vuông: viết 8 lệnh rời rạc vs. dùng khối lệnh [Lặp lại 4 lần]. Hỏi cách nào gọn hơn?', 'HS kết luận: Dùng khối lệnh [Lặp lại 4 lần] (cấu trúc lặp) giúp chương trình ngắn gọn, dễ đọc và dễ sửa hơn.'],
+        exercises: [
+          ['Thực hành (SGK tr. 58): Dùng lệnh lặp trong Scratch viết chương trình vẽ hình vuông cạnh 100 bước.', 'HS lắp khối: [Đặt bút] → [Lặp lại 4 lần: (Di chuyển 100 bước; Xoay phải 90 độ)] và chạy ra hình vuông chính xác.']
+        ]
+      },
+      'Bài 1: Thanh âm của gió': {
+        yccd: [
+          'Đọc đúng, trôi chảy, diễn cảm bài đọc "Thanh âm của gió" (Ngô Quân Miện); biết ngắt nghỉ đúng dấu câu.',
+          'Hiểu nội dung bài: Vẻ đẹp sinh động, gần gũi của những âm thanh thiên nhiên do gió tạo nên trong kí ức tuổi thơ.'
+        ],
+        gvAids: 'SGK Tiếng Việt 5 Tập 1 (tr. 8), tranh minh hoạ đồng cỏ và gió, bảng phụ.',
+        hsAids: 'SGK Tiếng Việt 5 Tập 1, vở ghi, bút chì.',
+        warmup: ['GV cho HS nghe đoạn âm thanh tiếng gió thổi qua hàng tre, đồng lúa và hỏi: Tiếng gió gợi cho em cảm giác gì?', 'HS chia sẻ: Cảm giác mát mẻ, yên bình, rì rào như bản nhạc của thiên nhiên.'],
+        discover: ['GV đọc mẫu toàn bài, hướng dẫn HS chia đoạn (4 đoạn) và luyện đọc từ khó (xào xạc, vi vút, rì rào, lảnh lót).', 'HS luyện đọc nối tiếp theo đoạn, đọc theo cặp và giải nghĩa từ khó trong SGK tr. 9.'],
+        exercises: [
+          ['Câu 1 (SGK tr. 9): Gió đã mang đến những âm thanh nào trong khu vườn và cánh đồng?', 'Tiếng lá tre xào xạc, tiếng sáo diều vi vút trên cao, tiếng sóng lúa rì rào và tiếng chim hót hoà cùng gió.'],
+          ['Câu 2 (SGK tr. 9): Qua bài đọc, tác giả thể hiện tình cảm gì với thiên nhiên quê hương?', 'Tác giả yêu tha thiết, gắn bó sâu sắc và lắng nghe thiên nhiên bằng tâm hồn tinh tế, giàu cảm xúc của tuổi thơ.']
+        ]
+      },
+      'Bài 17: Thư gửi các học sinh': {
+        yccd: [
+          'Đọc diễn cảm bức thư của Chủ tịch Hồ Chí Minh gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hoà (9/1945).',
+          'Hiểu lời căn dặn ân cần và niềm tin yêu của Bác Hồ dành cho thế hệ thiếu nhi Việt Nam; học thuộc lòng đoạn "Sau 80 năm giời nô lệ...".'
+        ],
+        gvAids: 'SGK Tiếng Việt 5 Tập 1 (tr. 89), chân dung Bác Hồ với thiếu nhi, bảng phụ đoạn học thuộc lòng.',
+        hsAids: 'SGK Tiếng Việt 5 Tập 1, vở ghi.',
+        warmup: ['GV hỏi: Ngày khai trường đầu tiên của nước Việt Nam độc lập diễn ra vào tháng năm nào?', 'HS trả lời: Tháng 9 năm 1945, ngay sau Cách mạng tháng Tám thành công.'],
+        discover: ['GV đọc mẫu với giọng trang trọng, ân cần, thiết tha; hướng dẫn HS chia 2 đoạn và giải nghĩa từ (cơ đồ, hoàn cầu, kiến thiết, các cường quốc năm châu).', 'HS luyện đọc nối tiếp, đọc nhóm đôi và tìm hiểu từng ý trong bức thư.'],
+        exercises: [
+          ['Câu 1 (SGK tr. 90): Ngày khai trường tháng 9 năm 1945 có gì đặc biệt so với những ngày khai trường trước đó?', 'Đó là ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hoà, các em bắt đầu được hưởng một nền giáo dục hoàn toàn Việt Nam của đất nước độc lập.'],
+          ['Câu 2 (SGK tr. 90): Bác Hồ đặt niềm tin và giao trách nhiệm gì cho học sinh Việt Nam?', 'Bác căn dặn: "Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em."']
+        ]
+      },
+      'Unit 1: All about me!': {
+        yccd: [
+          'Hỏi và trả lời được thông tin cá nhân cơ bản (nơi ở, lớp học, sở thích): "Can you tell me about yourself? – I\'m in Class 5A. I live in the countryside."',
+          'Hỏi và trả lời về món ăn/màu sắc/con vật yêu thích: "What\'s your favourite ...? – It\'s ..."'
+        ],
+        gvAids: 'SGK Tiếng Anh 5 Tập 1 Global Success (tr. 10–15), Audio tracks, Flashcards (city, countryside, dolphin, pink, sandwich).',
+        hsAids: 'SGK Tiếng Anh 5 Tập 1, vở ghi, bút.',
+        warmup: ['Teacher greets the class and plays "Pass the Ball": asks "What\'s your name? How old are you?"', 'Students pass the ball and answer: "My name\'s Minh. I\'m ten years old."'],
+        discover: ['Teacher plays Audio (Look, listen and repeat - p.10) and introduces sentence patterns: "Can you tell me about yourself?" / "What\'s your favourite colour/animal/food?"', 'Students listen, repeat chorally and individually, then note down the vocabulary: city, countryside, Class 5A, dolphin, table tennis, sandwich.'],
+        exercises: [
+          ['Activity 2 (p.10) – Listen, point and say: Ask and answer about yourself (city / countryside / Class 5A / Class 5B).', 'Pair 1: "Can you tell me about yourself?" – "I\'m in Class 5A. I live in the countryside." Pair 2: "I\'m in Class 5B. I live in the city."'],
+          ['Activity 5 (p.13) – Read and complete: Favourite colour: pink; Favourite animal: dolphin; Favourite food: sandwich.', 'Students read the passage and fill in correctly: 1. pink; 2. dolphin; 3. sandwich; 4. table tennis.']
+        ]
+      },
+      'Hát: Chim sơn ca (Nhạc và lời: Y Vân)': {
+        yccd: [
+          'Hát đúng giai điệu, lời ca và sắc thái vui tươi, trong sáng bài hát "Chim sơn ca" (nhạc và lời: Y Vân).',
+          'Biết hát kết hợp gõ đệm theo phách, theo nhịp và vận động phụ hoạ nhịp nhàng.'
+        ],
+        gvAids: 'SGK Âm nhạc 5 (tr. 9), đàn phím điện tử, file nhạc đệm bài "Chim sơn ca", thanh phách.',
+        hsAids: 'SGK Âm nhạc 5, thanh phách hoặc nhạc cụ gõ tự tạo.',
+        warmup: ['GV cho HS luyện thanh mẫu âm "Mi – Ma" đi lên, đi xuống và nghe tiếng chim sơn ca hót.', 'HS khởi động giọng nhẹ nhàng, đúng cao độ và hào hứng vào bài mới.'],
+        discover: ['GV giới thiệu tác giả Y Vân, hát mẫu toàn bài "Chim sơn ca", hướng dẫn chia câu hát và tập hát từng câu theo lối móc xích.', 'HS lắng nghe, đọc lời ca theo tiết tấu, tập hát từng câu rõ lời, lấy hơi đúng chỗ và thể hiện tính chất trong sáng, rộn ràng.'],
+        exercises: [
+          ['Thực hành 1 (SGK tr. 10): Hát kết hợp gõ đệm theo phách (nhấn vào phách mạnh đầu mỗi ô nhịp).', 'HS hát đều giọng kết hợp gõ thanh phách chính xác vào phách mạnh – phách nhẹ.'],
+          ['Thực hành 2 (SGK tr. 10): Biểu diễn theo tổ/nhóm kết hợp động tác vận động minh hoạ cánh chim bay.', 'Các tổ lần lượt lên trình diễn tự tin, đều đẹp; các nhóm khác nhận xét bạn hát đúng cao độ, tiết tấu.']
+        ]
+      }
+    };
+
+    // Smart builder for ANY of the 250+ lessons in the 10 Grade 5 textbooks
+    function getSgkLessonContent(book, chapter, lesson) {
+      const exact = SGK_LESSON_BANK[lesson.title];
+      if (exact) {
+        const pairs = [
+          { phase: '1. Khởi động (5 phút)', rows: [exact.warmup] },
+          { phase: '2. Khám phá / Hình thành kiến thức mới (12 phút)', rows: [exact.discover] },
+          { phase: '3. Luyện tập, thực hành (13 phút)', rows: exact.exercises },
+          { phase: '4. Vận dụng, trải nghiệm (5 phút)', rows: [
+            [`GV hệ thống lại trọng tâm bài “${lesson.title}” (${book.shortTitle}, tr. ${lesson.page}), dặn dò HS vận dụng vào thực tế và chuẩn bị bài sau.`, 'HS lắng nghe, nhắc lại kiến thức trọng tâm vừa học và ghi nhớ nhiệm vụ về nhà.']
+          ]}
+        ];
+        return {
+          yccd: exact.yccd,
+          gvAids: exact.gvAids,
+          hsAids: exact.hsAids,
+          pageNote: `${book.shortTitle} – Trang ${lesson.page}`,
+          pairs
+        };
+      }
+
+      // Subject-specific authentic fallback grounded in exact book, chapter, lesson & page
+      const s = book.subject;
+      const t = lesson.title;
+      const p = lesson.page;
+      const pageNote = `${book.shortTitle} – Trang ${p}`;
+
+      if (s === 'Toán') {
+        return {
+          yccd: [
+            `Hiểu và vận dụng được kiến thức, quy tắc trọng tâm của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+            'Tính toán cẩn thận, trình bày bài giải khoa học và vận dụng giải các bài toán có lời văn gắn với thực tế.',
+            'Phát triển năng lực tư duy, lập luận toán học và hợp tác nhóm.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (tr. ${p}), bảng phụ, phiếu bài tập, máy chiếu.`,
+          hsAids: `SGK ${book.shortTitle}, vở ô li, bảng con, bộ đồ dùng học Toán 5.`,
+          pairs: [
+            { phase: '1. Khởi động (5 phút)', rows: [
+              [`GV tổ chức trò chơi "Truyền điện" ôn kiến thức liên quan đến ${chapter.title}, dẫn dắt vào bài “${t}” (tr. ${p}).`, 'HS tham gia tính nhẩm nhanh, nêu quy tắc đã học và ghi tên bài mới vào vở.']
+            ]},
+            { phase: '2. Khám phá kiến thức mới (12 phút)', rows: [
+              [`GV chiếu tình huống Khám phá trong SGK ${book.shortTitle} (tr. ${p}), yêu cầu HS thảo luận nhóm đôi nêu nhận xét và cách thực hiện.`, 'HS quan sát tranh/ví dụ SGK, thảo luận nhóm đôi, trình bày cách làm và rút ra quy tắc trọng tâm của bài.']
+            ]},
+            { phase: '3. Luyện tập – Thực hành (13 phút)', rows: [
+              [`Bài 1 (SGK tr. ${p}): GV yêu cầu HS đọc đề, làm cá nhân vào bảng con/vở và mời 2 HS lên bảng trình bày.`, 'HS thực hiện đúng các phép tính/yêu cầu của Bài 1, nêu rõ từng bước tính và đối chiếu kết quả cùng lớp.'],
+              [`Bài 2 (SGK tr. ${p + 1}): GV hướng dẫn HS phân tích dữ kiện bài toán có lời văn, viết lời giải và phép tính.`, 'HS tóm tắt đề toán, trình bày bài giải đầy đủ (Lời giải → Phép tính kèm đơn vị → Đáp số chính xác).']
+            ]},
+            { phase: '4. Vận dụng, trải nghiệm (5 phút)', rows: [
+              [`GV nêu câu hỏi củng cố kiến thức bài “${t}” và liên hệ thực tế đo đạc, tính toán hằng ngày.`, 'HS nhắc lại quy tắc trọng tâm của bài, nêu ví dụ vận dụng thực tế và nhận nhiệm vụ về nhà.']
+            ]}
+          ]
+        };
+      }
+
+      if (s === 'Tiếng Việt') {
+        return {
+          yccd: [
+            `Đọc trôi chảy, ngắt nghỉ đúng và thể hiện giọng đọc phù hợp với bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+            `Hiểu được nội dung, ý nghĩa bài học thuộc chủ điểm “${chapter.title}” và trả lời đúng các câu hỏi tìm hiểu bài trong SGK.`,
+            'Bồi dưỡng tình yêu tiếng Việt, cảm xúc thẩm mĩ và năng lực giao tiếp, hợp tác.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (tr. ${p}), tranh minh hoạ bài đọc, bảng phụ câu dài cần luyện đọc.`,
+          hsAids: `SGK ${book.shortTitle}, vở Tiếng Việt, bút chì thước kẻ.`,
+          pairs: [
+            { phase: '1. Khởi động (5 phút)', rows: [
+              [`GV chiếu tranh minh hoạ bài “${t}” (SGK tr. ${p}) và hỏi: Bức tranh vẽ cảnh gì? Gợi cho em liên tưởng đến điều gì?`, 'HS quan sát tranh, chia sẻ cảm nhận cá nhân và lắng nghe GV giới thiệu bài mới.']
+            ]},
+            { phase: '2. Luyện đọc & Tìm hiểu bài (15 phút)', rows: [
+              [`GV đọc mẫu toàn bài “${t}”, hướng dẫn HS chia đoạn, luyện đọc từ khó và giải nghĩa từ ngữ trong SGK tr. ${p}.`, 'HS lắng nghe, đọc nối tiếp từng đoạn, luyện phát âm chuẩn từ khó và đọc chú giải trong SGK.'],
+              [`GV tổ chức thảo luận nhóm 4 trả lời các câu hỏi tìm hiểu bài trong SGK tr. ${p + 1} để rút ra nội dung chính.`, 'Đại diện các nhóm trả lời rõ ràng từng câu hỏi SGK, nêu được nội dung chính và ý nghĩa của bài đọc.']
+            ]},
+            { phase: '3. Luyện đọc lại / Luyện tập theo văn bản (10 phút)', rows: [
+              [`GV hướng dẫn HS đọc diễn cảm đoạn tiêu biểu (nhấn giọng ở từ ngữ gợi tả, gợi cảm) và làm bài tập Luyện tập theo văn bản đọc.`, 'HS thi đọc diễn cảm trước lớp, nhận xét giọng đọc của bạn và hoàn thành bài tập trong vở.']
+            ]},
+            { phase: '4. Vận dụng, mở rộng (5 phút)', rows: [
+              [`GV hỏi: Qua bài “${t}”, em học được điều gì ý nghĩa cho bản thân? Dặn dò đọc thêm văn bản cùng chủ điểm.`, 'HS chia sẻ bài học rút ra cho bản thân và ghi nhớ nhiệm vụ luyện đọc ở nhà.']
+            ]}
+          ]
+        };
+      }
+
+      if (s === 'Tiếng Anh') {
+        return {
+          yccd: [
+            `Nghe, nói, đọc, viết được từ vựng và mẫu câu trọng tâm của “${t}” (${book.shortTitle}, tr. ${p}).`,
+            'Vận dụng mẫu câu để hỏi – đáp tự nhiên theo cặp/nhóm trong tình huống giao tiếp quen thuộc.',
+            'Tự tin giao tiếp tiếng Anh, hợp tác tích cực trong các hoạt động nhóm.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (p. ${p}), Audio/Loa, Flashcards từ vựng, bảng phụ mẫu câu.`,
+          hsAids: `SGK ${book.shortTitle}, vở Tiếng Anh, bút.`,
+          pairs: [
+            { phase: '1. Warm-up (5 phút)', rows: [
+              [`GV tổ chức hát/chơi trò chơi khởi động liên quan đến chủ đề “${t}” để ôn từ vựng cũ và dẫn vào bài mới.`, 'HS tham gia trò chơi sôi nổi, đọc to từ vựng tiếng Anh và trả lời câu hỏi gợi mở của GV.']
+            ]},
+            { phase: '2. Presentation – Look, listen and repeat (10 phút)', rows: [
+              [`GV mở Audio bài hội thoại trong SGK (tr. ${p}), giới thiệu từ vựng mới và cấu trúc câu trọng tâm của ${t}.`, 'HS nghe, chỉ tranh, đọc đồng thanh và cá nhân; ghi từ vựng và mẫu câu vào vở.']
+            ]},
+            { phase: '3. Practice – Listen, point and say / Let\'s talk (15 phút)', rows: [
+              [`GV làm mẫu hội thoại với 1 HS, sau đó yêu cầu HS luyện tập hỏi – đáp theo cặp dựa trên tranh gợi ý SGK (tr. ${p}–${p + 1}).`, 'HS thực hành hỏi – đáp theo cặp, đổi vai và xung phong trình bày trước lớp; phát âm rõ trọng âm, ngữ điệu.'],
+              [`GV cho HS làm bài tập Listen and tick/number hoặc Read and complete trong SGK.`, 'HS nghe/đọc cẩn thận, điền đáp án chính xác và đổi vở kiểm tra chéo cùng bạn.']
+            ]},
+            { phase: '4. Production / Wrap-up (5 phút)', rows: [
+              [`GV tổ chức trò chơi phỏng vấn nhanh (Interview) vận dụng mẫu câu bài “${t}” và tổng kết tiết học.`, 'HS phỏng vấn 2 bạn trong lớp bằng tiếng Anh, báo cáo kết quả và ghi nhớ từ vựng về nhà.']
+            ]}
+          ]
+        };
+      }
+
+      if (s === 'Lịch sử và Địa lí') {
+        return {
+          yccd: [
+            `Trình bày được các sự kiện, nhân vật lịch sử hoặc đặc điểm địa lí tiêu biểu của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+            'Biết khai thác bản đồ, lược đồ, tranh ảnh và tư liệu lịch sử – địa lí trong SGK để trả lời câu hỏi.',
+            'Bồi dưỡng lòng yêu nước, tự hào dân tộc và ý thức bảo vệ môi trường, di sản.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (tr. ${p}), bản đồ/lược đồ, tranh ảnh tư liệu minh hoạ, phiếu thảo luận nhóm.`,
+          hsAids: `SGK ${book.shortTitle}, vở ghi, bút màu.`,
+          pairs: [
+            { phase: '1. Khởi động (5 phút)', rows: [
+              [`GV chiếu hình ảnh/bản đồ mở đầu bài “${t}” (SGK tr. ${p}) và đặt câu hỏi gợi mở kết nối hiểu biết của HS.`, 'HS quan sát, chia sẻ những hiểu biết ban đầu của mình và xác định nhiệm vụ học tập.']
+            ]},
+            { phase: '2. Khám phá kiến thức (15 phút)', rows: [
+              [`GV chia lớp thành các nhóm, giao phiếu tìm hiểu thông tin, bản đồ/lược đồ và tranh ảnh trong SGK tr. ${p}–${p + 2}.`, 'Các nhóm đọc kĩ kênh chữ và kênh hình SGK, thảo luận thống nhất câu trả lời và cử đại diện trình bày (kết hợp chỉ bản đồ/lược đồ).'],
+              [`GV chốt kiến thức trọng tâm về “${t}” và mở rộng câu chuyện lịch sử/địa lí tiêu biểu.`, 'HS lắng nghe, bổ sung ý kiến cho nhóm bạn và ghi chép ý chính vào vở.']
+            ]},
+            { phase: '3. Luyện tập – Thực hành (10 phút)', rows: [
+              [`GV yêu cầu HS hoàn thành các câu hỏi phần Luyện tập trong SGK (sắp xếp mốc thời gian / điền lược đồ / nối thông tin).`, 'HS hoàn thành bài tập chính xác, trình bày kết quả trước lớp và nhận xét bài làm của bạn.']
+            ]},
+            { phase: '4. Vận dụng (5 phút)', rows: [
+              [`GV giao nhiệm vụ phần Vận dụng SGK tr. ${p + 2} liên hệ thực tế địa phương Tuyên Quang / Việt Nam.`, 'HS nêu cảm nghĩ, đề xuất việc làm thiết thực và chuẩn bị tư liệu cho tiết học sau.']
+            ]}
+          ]
+        };
+      }
+
+      if (s === 'Tin học') {
+        return {
+          yccd: [
+            `Nắm được kiến thức và thao tác cốt lõi của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+            'Thực hành thành thạo trên máy tính, tạo được sản phẩm số/chương trình đúng yêu cầu bài học.',
+            'Rèn luyện tư duy giải quyết vấn đề và thói quen sử dụng máy tính an toàn, văn minh.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (tr. ${p}), máy tính GV, máy chiếu, tệp mẫu thực hành.`,
+          hsAids: `SGK ${book.shortTitle}, máy tính phòng thực hành, vở ghi.`,
+          pairs: [
+            { phase: '1. Khởi động (5 phút)', rows: [
+              [`GV nêu tình huống Khởi động trong SGK Tin học 5 (tr. ${p}), gợi mở nhu cầu giải quyết vấn đề bằng máy tính.`, 'HS đọc tình huống, thảo luận nhanh và nêu dự đoán cách thực hiện.']
+            ]},
+            { phase: '2. Khám phá (10 phút)', rows: [
+              [`GV hướng dẫn HS tìm hiểu kiến thức mới SGK tr. ${p}–${p + 1} và thao tác mẫu trực quan trên màn chiếu.`, 'HS quan sát thao tác mẫu, nêu lại trình tự các bước thực hiện và trả lời câu hỏi kiểm tra hiểu bài.']
+            ]},
+            { phase: '3. Thực hành – Luyện tập (15 phút)', rows: [
+              [`GV giao nhiệm vụ Thực hành trên máy tính theo yêu cầu SGK bài “${t}”, quan sát hỗ trợ HS gặp khó khăn.`, 'HS trực tiếp thao tác trên máy tính theo đúng các bước, lưu kết quả sản phẩm và chạy kiểm tra.']
+            ]},
+            { phase: '4. Vận dụng & Nhận xét (5 phút)', rows: [
+              [`GV mời 2–3 HS trình chiếu sản phẩm thực hành, tuyên dương và giao bài tập Vận dụng SGK.`, 'HS xem bài của bạn, tự đánh giá sản phẩm của mình và tắt máy tính đúng quy trình.']
+            ]}
+          ]
+        };
+      }
+
+      if (s === 'Công nghệ') {
+        return {
+          yccd: [
+            `Trình bày được kiến thức, quy trình kĩ thuật của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+            'Thực hành đúng quy trình, đảm bảo an toàn kĩ thuật và vận dụng vào đời sống gia đình.'
+          ],
+          gvAids: `SGK ${book.shortTitle} (tr. ${p}), vật mẫu/bộ dụng cụ kĩ thuật lớp 5, tranh quy trình.`,
+          hsAids: `SGK ${book.shortTitle}, bộ lắp ghép kĩ thuật/dụng cụ thực hành, vở ghi.`,
+          pairs: [
+            { phase: '1. Khởi động (5 phút)', rows: [
+              [`GV chiếu hình ảnh sản phẩm/tình huống thực tế SGK Công nghệ 5 (tr. ${p}) và đặt câu hỏi khám phá.`, 'HS quan sát, liên hệ thực tế gia đình và chia sẻ hiểu biết của bản thân.']
+            ]},
+            { phase: '2. Khám phá kiến thức / Quy trình (12 phút)', rows: [
+              [`GV hướng dẫn HS tìm hiểu các bộ phận, nguyên lí hoặc các bước thực hiện trong SGK tr. ${p}–${p + 2}.`, 'HS thảo luận nhóm, nêu tên các bộ phận/dụng cụ và trình bày rõ từng bước quy trình thực hiện.']
+            ]},
+            { phase: '3. Thực hành – Luyện tập (13 phút)', rows: [
+              [`GV tổ chức cho HS thực hành làm sản phẩm hoặc xử lí tình huống SGK, nhắc nhở an toàn lao động.`, 'HS thực hành nghiêm túc theo nhóm, hoàn thiện sản phẩm/câu trả lời và kiểm tra chất lượng.']
+            ]},
+            { phase: '4. Vận dụng & Đánh giá (5 phút)', rows: [
+              [`GV tổ chức trưng bày, đánh giá sản phẩm theo tiêu chí SGK và liên hệ tiết kiệm, an toàn ở nhà.`, 'HS giới thiệu sản phẩm của nhóm, nhận xét chéo và thu dọn dụng cụ gọn gàng.']
+            ]}
+          ]
+        };
+      }
+
+      // Âm nhạc
+      return {
+        yccd: [
+          `Thực hiện đúng nội dung âm nhạc của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
+          'Cảm nhận được giai điệu, tiết tấu, sắc thái bài hát/bản nhạc và tự tin biểu diễn theo nhóm.'
+        ],
+        gvAids: `SGK ${book.shortTitle} (tr. ${p}), đàn phím điện tử, file nhạc đệm/nghe nhạc, thanh phách.`,
+        hsAids: `SGK ${book.shortTitle}, thanh phách hoặc nhạc cụ giai điệu (ri-coóc-đơ / kèn phím).`,
+        pairs: [
+          { phase: '1. Khởi động (5 phút)', rows: [
+            [`GV cho HS khởi động giọng/vỗ tay theo tiết tấu vui tươi và giới thiệu nội dung bài “${t}” (tr. ${p}).`, 'HS luyện thanh/vỗ tay đều nhịp, hào hứng bước vào tiết học.']
+          ]},
+          { phase: '2. Khám phá & Luyện tập kĩ năng âm nhạc (15 phút)', rows: [
+            [`GV đàn/mở nhạc mẫu bài “${t}”, hướng dẫn HS tập hát/đọc nhạc/chơi nhạc cụ từng câu theo lối móc xích.`, 'HS lắng nghe cảm nhận, tập từng câu đúng cao độ, trường độ, sắc thái và ghép hoàn chỉnh cả bài.']
+          ]},
+          { phase: '3. Thực hành biểu diễn & Vận dụng – Sáng tạo (10 phút)', rows: [
+            [`GV hướng dẫn HS kết hợp gõ đệm theo phách/nhịp hoặc vận động phụ hoạ theo tổ, nhóm.`, 'HS luyện tập theo nhóm và xung phong lên biểu diễn trước lớp tự tin, nhịp nhàng.']
+          ]},
+          { phase: '4. Tổng kết, đánh giá (5 phút)', rows: [
+            [`GV nhận xét tinh thần học tập, tuyên dương nhóm biểu diễn tốt và dặn dò luyện tập thêm ở nhà.`, 'HS lắng nghe nhận xét, chia sẻ cảm xúc sau tiết học và cất gọn nhạc cụ.']
+          ]}
+        ]
+      };
+    }
+
+    // State for Textbooks View
+    const sgkState = {
+      subjectFilter: 'Tất cả',
+      search: '',
+      activeBookId: 'toan-5-1',
+      activeChapterIdx: 0,
+      activeLessonIdx: 0,
+      pdfUrl: null
+    };
+
+    function renderTextbooksView() {
+      const pillsEl = document.getElementById('sgk-subject-pills');
+      const gridEl = document.getElementById('sgk-book-grid');
+      const searchResEl = document.getElementById('sgk-global-search-results');
+      if (!pillsEl || !gridEl) return;
+
+      const subjects = ['Tất cả', 'Toán', 'Tiếng Việt', 'Tiếng Anh', 'Lịch sử và Địa lí', 'Tin học', 'Công nghệ', 'Âm nhạc'];
+      pillsEl.innerHTML = subjects.map(sub => {
+        const active = sgkState.subjectFilter === sub;
+        const cnt = sub === 'Tất cả' ? SGK_CATALOG.length : SGK_CATALOG.filter(b => b.subject === sub).length;
+        return `<button type="button" data-sgk-sub="${sub}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${active ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${sub} (${cnt})</button>`;
+      }).join('');
+
+      const q = (sgkState.search || '').trim().toLowerCase();
+      const filteredBooks = SGK_CATALOG.filter(b => {
+        if (sgkState.subjectFilter !== 'Tất cả' && b.subject !== sgkState.subjectFilter) return false;
+        if (!q) return true;
+        if (b.title.toLowerCase().includes(q) || b.subject.toLowerCase().includes(q)) return true;
+        return b.chapters.some(c => c.title.toLowerCase().includes(q) || c.lessons.some(l => l.title.toLowerCase().includes(q)));
+      });
+
+      const totalLessons = SGK_CATALOG.reduce((sum, b) => sum + b.chapters.reduce((s2, c) => s2 + c.lessons.length, 0), 0);
+      const statsEl = document.getElementById('sgk-stats-badge');
+      if (statsEl) statsEl.textContent = `${SGK_CATALOG.length} cuốn SGK • ${totalLessons} bài học`;
+
+      gridEl.innerHTML = filteredBooks.map(b => {
+        const isActive = b.id === sgkState.activeBookId;
+        const lesCount = b.chapters.reduce((s, c) => s + c.lessons.length, 0);
+        return `
+          <button type="button" data-sgk-book="${b.id}" class="text-left group rounded-2xl overflow-hidden border transition-all ${isActive ? 'border-brand-500 ring-2 ring-brand-500/30 shadow-md scale-[1.01]' : 'border-slate-200 dark:border-slate-800 hover:border-brand-300 hover:shadow-sm'} bg-white dark:bg-slate-900">
+            <div class="bg-gradient-to-br ${b.color} p-3 text-white relative">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${b.icon}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/20 backdrop-blur-sm">${b.pages} tr.</span>
+              </div>
+              <div class="mt-2 font-bold text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(b.title)}</div>
+              <div class="text-[10px] text-white/80 mt-0.5">KNTT • Lớp 5</div>
+            </div>
+            <div class="px-3 py-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>${b.chapters.length} chủ đề</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">${lesCount} bài</span>
+            </div>
+          </button>`;
+      }).join('') || '<div class="col-span-full text-center py-6 text-sm text-slate-400">Không tìm thấy cuốn SGK phù hợp.</div>';
+
+      // Global lesson search box when user types >= 2 chars
+      if (q.length >= 2) {
+        const hits = [];
+        SGK_CATALOG.forEach(b => {
+          b.chapters.forEach((c, ci) => {
+            c.lessons.forEach((l, li) => {
+              if (l.title.toLowerCase().includes(q) || c.title.toLowerCase().includes(q)) {
+                hits.push({ book: b, chapter: c, lesson: l, ci, li });
+              }
+            });
+          });
+        });
+        searchResEl.classList.remove('hidden');
+        searchResEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-brand-700 dark:text-brand-300">🔍 Tìm thấy ${hits.length} bài học khớp với “${escapeHtml(sgkState.search)}”</div>
+            <button type="button" onclick="document.getElementById('sgk-search-input').value=''; sgkState.search=''; renderTextbooksView();" class="text-xs text-slate-400 hover:text-slate-600">Xoá tìm kiếm</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto scrollbar-thin">
+            ${hits.slice(0, 24).map(h => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <button type="button" data-sgk-jump="${h.book.id}|${h.ci}|${h.li}" class="text-left min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(h.lesson.title)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(h.book.shortTitle)} • Trang ${h.lesson.page}</div>
+                </button>
+                <button type="button" data-sgk-apply="${h.book.id}|${h.ci}|${h.li}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-600 hover:bg-brand-700 text-white">✨ Soạn KHBD</button>
+              </div>
+            `).join('') || '<div class="text-xs text-slate-400 py-2">Không có bài học nào khớp từ khoá này.</div>'}
+          </div>`;
+      } else {
+        searchResEl.classList.add('hidden');
+      }
+
+      renderActiveBookTocAndLesson();
+    }
+
+    function renderActiveBookTocAndLesson() {
+      const book = SGK_CATALOG.find(b => b.id === sgkState.activeBookId) || SGK_CATALOG[0];
+      if (!book) return;
+      if (!book.chapters[sgkState.activeChapterIdx]) sgkState.activeChapterIdx = 0;
+      const chapter = book.chapters[sgkState.activeChapterIdx];
+      if (!chapter.lessons[sgkState.activeLessonIdx]) sgkState.activeLessonIdx = 0;
+      const lesson = chapter.lessons[sgkState.activeLessonIdx];
+
+      const tocHeader = document.getElementById('sgk-toc-header');
+      const tocList = document.getElementById('sgk-toc-list');
+      const detailEl = document.getElementById('sgk-lesson-detail');
+      if (!tocHeader || !tocList || !detailEl) return;
+
+      tocHeader.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wide">Mục lục SGK</div>
+            <h2 class="text-base font-bold text-slate-800 dark:text-white mt-0.5">${book.icon} ${escapeHtml(book.title)}</h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${book.badge}">${book.pages} trang</span>
+        </div>
+      `;
+
+      tocList.innerHTML = book.chapters.map((ch, ci) => `
+        <div class="p-3">
+          <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+            <span>${escapeHtml(ch.title)}</span>
+          </div>
+          <div class="space-y-1">
+            ${ch.lessons.map((les, li) => {
+              const selected = ci === sgkState.activeChapterIdx && li === sgkState.activeLessonIdx;
+              const hasCurated = !!SGK_LESSON_BANK[les.title];
+              return `
+                <button type="button" data-sgk-select="${ci}|${li}" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-xs transition-colors ${selected ? 'bg-brand-600 text-white font-semibold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+                  <span class="truncate flex items-center gap-1.5">
+                    <span>${escapeHtml(les.title)}</span>
+                    ${hasCurated ? `<span class="text-[10px] px-1.5 py-0.2 rounded ${selected ? 'bg-white/20 text-white' : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'}">Chi tiết</span>` : ''}
+                  </span>
+                  <span class="shrink-0 text-[11px] ${selected ? 'text-white/90' : 'text-slate-400'}">tr. ${les.page}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const content = getSgkLessonContent(book, chapter, lesson);
+      detailEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${book.badge}">${escapeHtml(book.shortTitle)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Trang ${lesson.page}</span>
+              <span class="text-[11px] text-slate-400 truncate">${escapeHtml(chapter.title)}</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(lesson.title)}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="sgk-copy-lesson-btn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">📋 Chép nội dung</button>
+            <button type="button" id="sgk-apply-khbd-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white shadow-md flex items-center gap-1.5">✨ Áp dụng vào Soạn KHBD</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 space-y-1.5">
+            <div class="font-bold text-emerald-800 dark:text-emerald-300">🎯 Yêu cầu cần đạt (YCCĐ)</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              ${content.yccd.map(y => `<li>${escapeHtml(y)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-1.5">
+            <div class="font-bold text-amber-800 dark:text-amber-300">🧰 Đồ dùng dạy – học</div>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Giáo viên:</strong> ${escapeHtml(content.gvAids)}</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Học sinh:</strong> ${escapeHtml(content.hsAids)}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">📝 Nội dung bài học SGK &amp; Câu hỏi / Bài tập kèm Đáp án</h3>
+            <span class="text-[11px] text-slate-400">Tự động đối chiếu 2 cột GV ↔ HS khi soạn KHBD</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  <th class="p-2.5 text-left font-bold border-b border-r border-slate-200 dark:border-slate-700 w-1/2">Hoạt động của Giáo viên (Câu hỏi / Đề bài SGK)</th>
+                  <th class="p-2.5 text-left font-bold border-b border-slate-200 dark:border-slate-700 w-1/2">Hoạt động của Học sinh (Đáp án / Bài giải)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${content.pairs.map(sec => `
+                  <tr class="bg-brand-50/60 dark:bg-brand-900/20">
+                    <td colspan="2" class="px-3 py-1.5 font-bold text-brand-700 dark:text-brand-300">${escapeHtml(sec.phase)}</td>
+                  </tr>
+                  ${sec.rows.map(([gv, hs]) => `
+                    <tr class="align-top">
+                      <td class="p-2.5 border-r border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-200">${escapeHtml(gv)}</td>
+                      <td class="p-2.5 text-slate-800 dark:text-slate-100 bg-slate-50/40 dark:bg-slate-800/30">${escapeHtml(hs)}</td>
+                    </tr>
+                  `).join('')}
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('sgk-apply-khbd-btn')?.addEventListener('click', () => {
+        applySgkLessonToKHBD(book.id, sgkState.activeChapterIdx, sgkState.activeLessonIdx);
+      });
+
+      document.getElementById('sgk-copy-lesson-btn')?.addEventListener('click', () => {
+        const plain = [
+          `${book.title} – ${lesson.title} (Trang ${lesson.page})`,
+          'Yêu cầu cần đạt:\n- ' + content.yccd.join('\n- '),
+          ...content.pairs.map(sec => `\n${sec.phase}\n` + sec.rows.map(([g, h]) => `GV: ${g}\nHS: ${h}`).join('\n'))
+        ].join('\n');
+        navigator.clipboard?.writeText(plain).then(() => showToast('Đã sao chép nội dung bài học SGK!', 'success')).catch(() => showToast('Không thể sao chép tự động.', 'error'));
+      });
+    }
+
+    function applySgkLessonToKHBD(bookId, chIdx, lesIdx) {
+      const book = SGK_CATALOG.find(b => b.id === bookId);
+      if (!book) return;
+      const chapter = book.chapters[chIdx] || book.chapters[0];
+      const lesson = chapter.lessons[lesIdx] || chapter.lessons[0];
+      const content = getSgkLessonContent(book, chapter, lesson);
+
+      // Set Grade 5 & refresh subject list
+      const lvlEl = document.getElementById('lp-level');
+      if (lvlEl && lvlEl.value !== 'g5') {
+        lvlEl.value = 'g5';
+        lvlEl.dispatchEvent(new Event('change'));
+      }
+
+      const subEl = document.getElementById('lp-subject');
+      if (subEl) {
+        const optExists = Array.from(subEl.options).some(o => o.value === book.subject);
+        if (!optExists) {
+          const opt = document.createElement('option');
+          opt.value = book.subject;
+          opt.textContent = book.subject;
+          subEl.appendChild(opt);
+        }
+        subEl.value = book.subject;
+      }
+
+      const bookEl = document.getElementById('lp-book');
+      if (bookEl) {
+        const matchOpt = Array.from(bookEl.options).find(o => o.value.includes('Kết nối tri thức'));
+        if (matchOpt) bookEl.value = matchOpt.value;
+      }
+
+      const titleEl = document.getElementById('lp-title');
+      const chapterEl = document.getElementById('lp-chapter');
+      const equipEl = document.getElementById('lp-equip');
+      const sgkTextarea = document.getElementById('lp-sgk-content');
+
+      if (titleEl) titleEl.value = lesson.title;
+      if (chapterEl) chapterEl.value = `${chapter.title} (${book.shortTitle}, tr. ${lesson.page})`;
+      if (equipEl) equipEl.value = content.gvAids;
+
+      // Also populate the SGK textarea with readable GV | HS lines so teachers can tweak or send to Gemini AI
+      if (sgkTextarea) {
+        const lines = [];
+        content.pairs.forEach(sec => {
+          sec.rows.forEach(([gv, hs]) => {
+            lines.push(`${gv} | ${hs}`);
+          });
+        });
+        sgkTextarea.value = lines.join('\n');
+      }
+
+      // Flatten 4-phase sections into exact [gv, hs] tuples expected by renderKHBDHtmlFromPlan
+      const flatPairs = [];
+      content.pairs.forEach(sec => {
+        flatPairs.push([`<strong>${escapeHtml(sec.phase)}</strong>`, '']);
+        sec.rows.forEach(([gv, hs]) => {
+          flatPairs.push([`- ${escapeHtml(gv)}`, `- ${escapeHtml(hs)}`]);
+        });
+      });
+
+      // Store active structured SGK plan for exact 4-phase 2-column rendering
+      window._activeSgkPlan = {
+        subject: book.subject,
+        title: lesson.title,
+        yccd: content.yccd,
+        gvAids: content.gvAids,
+        hsAids: content.hsAids,
+        pageNote: content.pageNote,
+        pairs: flatPairs
+      };
+
+      navigateTo('lesson');
+      generateLessonPlan();
+      showToast(`✅ Đã áp dụng “${lesson.title}” (${book.shortTitle}, tr. ${lesson.page}) vào Soạn KHBD!`, 'success');
+    }
+
+    // Event bindings for Sách giáo khoa view
+    (function initSgkBindings() {
+      const searchInput = document.getElementById('sgk-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          sgkState.search = e.target.value;
+          renderTextbooksView();
+        });
+      }
+
+      const viewEl = document.getElementById('view-textbooks');
+      if (viewEl) {
+        viewEl.addEventListener('click', e => {
+          const subBtn = e.target.closest('[data-sgk-sub]');
+          if (subBtn) {
+            sgkState.subjectFilter = subBtn.getAttribute('data-sgk-sub');
+            const firstMatch = SGK_CATALOG.find(b => sgkState.subjectFilter === 'Tất cả' || b.subject === sgkState.subjectFilter);
+            if (firstMatch) {
+              sgkState.activeBookId = firstMatch.id;
+              sgkState.activeChapterIdx = 0;
+              sgkState.activeLessonIdx = 0;
+            }
+            renderTextbooksView();
+            return;
+          }
+          const bookBtn = e.target.closest('[data-sgk-book]');
+          if (bookBtn) {
+            sgkState.activeBookId = bookBtn.getAttribute('data-sgk-book');
+            sgkState.activeChapterIdx = 0;
+            sgkState.activeLessonIdx = 0;
+            renderTextbooksView();
+            return;
+          }
+          const selBtn = e.target.closest('[data-sgk-select]');
+          if (selBtn) {
+            const [ci, li] = selBtn.getAttribute('data-sgk-select').split('|').map(Number);
+            sgkState.activeChapterIdx = ci;
+            sgkState.activeLessonIdx = li;
+            renderActiveBookTocAndLesson();
+            return;
+          }
+          const jumpBtn = e.target.closest('[data-sgk-jump]');
+          if (jumpBtn) {
+            const [bid, ci, li] = jumpBtn.getAttribute('data-sgk-jump').split('|');
+            sgkState.activeBookId = bid;
+            sgkState.activeChapterIdx = Number(ci);
+            sgkState.activeLessonIdx = Number(li);
+            renderTextbooksView();
+            return;
+          }
+          const applyBtn = e.target.closest('[data-sgk-apply]');
+          if (applyBtn) {
+            const [bid, ci, li] = applyBtn.getAttribute('data-sgk-apply').split('|');
+            applySgkLessonToKHBD(bid, Number(ci), Number(li));
+            return;
+          }
+        });
+      }
+
+      // Clear _activeSgkPlan if teacher manually edits #lp-sgk-content so their custom edits take precedence
+      const sgkTextarea = document.getElementById('lp-sgk-content');
+      if (sgkTextarea) {
+        sgkTextarea.addEventListener('input', () => {
+          window._activeSgkPlan = null;
+        });
+      }
+
+      // Local PDF Reader
+      const pdfInput = document.getElementById('sgk-pdf-file-input');
+      const pdfBox = document.getElementById('sgk-pdf-viewer-box');
+      const pdfFrame = document.getElementById('sgk-pdf-iframe');
+      const pdfName = document.getElementById('sgk-pdf-filename');
+      const pdfClose = document.getElementById('sgk-pdf-close-btn');
+
+      if (pdfInput && pdfBox && pdfFrame) {
+        pdfInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (sgkState.pdfUrl) URL.revokeObjectURL(sgkState.pdfUrl);
+          sgkState.pdfUrl = URL.createObjectURL(file);
+          pdfFrame.src = sgkState.pdfUrl;
+          if (pdfName) pdfName.textContent = `${file.name} (${(file.size / 1048576).toFixed(1)} MB)`;
+          pdfBox.classList.remove('hidden');
+          showToast(`Đã mở file PDF: ${file.name}`, 'success');
+        });
+      }
+      if (pdfClose && pdfBox && pdfFrame) {
+        pdfClose.addEventListener('click', () => {
+          pdfBox.classList.add('hidden');
+          pdfFrame.src = '';
+          if (sgkState.pdfUrl) {
+            URL.revokeObjectURL(sgkState.pdfUrl);
+            sgkState.pdfUrl = null;
+          }
+        });
+      }
+    })();
+
   </script>
 
 </body>
