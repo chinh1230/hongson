@@ -1720,16 +1720,28 @@ Hoàng Đức Mạnh</textarea>
             </div>
           </div>
 
-          <!-- Local PDF Viewer (hidden until user opens a PDF) -->
+          <!-- Embedded PDF Viewer with Instant Page-Jump Controls -->
           <div id="sgk-pdf-viewer-box" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
-              <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 min-w-0 flex-1">
                 <span>📄</span>
                 <span id="sgk-pdf-filename" class="truncate">Tài liệu PDF</span>
               </div>
-              <button id="sgk-pdf-close-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 hover:bg-rose-100">✕ Đóng trình xem PDF</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="sgk-pdf-prev-btn" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">◀ Trước</button>
+                <div class="flex items-center gap-1 text-xs">
+                  <span class="text-slate-500">Trang SGK:</span>
+                  <input id="sgk-pdf-page-input" type="number" min="1" max="250" value="1" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-center font-bold text-xs outline-none focus:ring-2 focus:ring-brand-500" />
+                  <button id="sgk-pdf-jump-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white">Đi tới</button>
+                </div>
+                <button id="sgk-pdf-next-btn" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">Sau ▶</button>
+                <button id="sgk-pdf-close-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 hover:bg-rose-100">✕ Đóng trình xem PDF</button>
+              </div>
             </div>
-            <iframe id="sgk-pdf-iframe" title="Trình xem PDF SGK" class="w-full h-[540px] bg-slate-100 dark:bg-slate-950"></iframe>
+            <div id="sgk-pdf-hint-bar" class="hidden px-4 py-1.5 bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200/70 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"></div>
+            <div id="sgk-pdf-frame-host" class="w-full h-[580px] bg-slate-100 dark:bg-slate-950">
+              <iframe id="sgk-pdf-iframe" title="Trình xem PDF SGK" class="w-full h-full border-0"></iframe>
+            </div>
           </div>
 
           <!-- Search & Subject Filter Bar -->
@@ -7461,6 +7473,53 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
         .trim();
     }
 
+    function findKhdhPeriodsForSgkLesson(book, lesson) {
+      if (typeof KHDH_KHOI5_DATA === 'undefined' || !book || !lesson) return [];
+      const list = KHDH_KHOI5_DATA[book.subject];
+      if (!Array.isArray(list) || !list.length) return [];
+
+      const isTap1 = book.id.endsWith('-1');
+      const isTap2 = book.id.endsWith('-2');
+      const scoped = list.filter(it => {
+        const w = Number(it.w) || 0;
+        if (isTap1) return w >= 1 && w <= 18;
+        if (isTap2) return w >= 19 && w <= 35;
+        return true;
+      });
+
+      const lesTitle = String(lesson.title || '');
+      const lesNorm = normVnKey(lesTitle);
+
+      // 1. Exact Bài N / Unit N / Review N / Starter match
+      const baiMatch = lesTitle.match(/^(?:Bài|Unit|Review)\s*(\d+[A-B]?)\b/i);
+      if (baiMatch) {
+        const prefix = lesTitle.split(/\s+/)[0].toLowerCase();
+        const num = baiMatch[1].toLowerCase();
+        const prefixNorm = normVnKey(prefix);
+        const re = new RegExp(`\\b${prefixNorm}\\s*${num}\\b(?![0-9a-z])`, 'i');
+        const hits = scoped.filter(it => re.test(normVnKey(it.t || '')));
+        if (hits.length) return hits;
+      }
+
+      if (/^starter\b/i.test(lesTitle)) {
+        const hits = scoped.filter(it => /\bstarter\b/i.test(normVnKey(it.t || '')));
+        if (hits.length) return hits;
+      }
+
+      // 2. Clean title keyword overlap (for Âm nhạc, Ôn tập tuần, etc.)
+      const cleanName = lesNorm.replace(/^(bai|unit|review|hat|ltan|ttan|nhac cu|nghe nhac|tuan)\s*\d*[a-b]?\s*/i, '').trim();
+      if (cleanName.length >= 4) {
+        const keyWords = cleanName.split(/\s+/).filter(w => w.length >= 2).slice(0, 4);
+        const hits = scoped.filter(it => {
+          const tn = normVnKey(it.t || '');
+          if (tn.includes(cleanName)) return true;
+          return keyWords.length >= 2 && keyWords.every(kw => tn.includes(kw));
+        });
+        if (hits.length) return hits;
+      }
+      return [];
+    }
+
     function toDrivePreviewUrl(rawUrl) {
       const u = String(rawUrl || '').trim();
       if (!u) return '';
@@ -7546,21 +7605,47 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       pdfBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function mountFreshPdfIframe(srcUrl) {
+      const host = document.getElementById('sgk-pdf-frame-host');
+      if (!host) return;
+      host.innerHTML = '';
+      const ifr = document.createElement('iframe');
+      ifr.id = 'sgk-pdf-iframe';
+      ifr.title = 'Trình xem PDF SGK';
+      ifr.className = 'w-full h-full border-0';
+      ifr.setAttribute('allow', 'autoplay');
+      ifr.src = srcUrl;
+      host.appendChild(ifr);
+    }
+
     function openBookPdfViewer(book, pageNum) {
       const pdfBox = document.getElementById('sgk-pdf-viewer-box');
-      const pdfFrame = document.getElementById('sgk-pdf-iframe');
       const pdfName = document.getElementById('sgk-pdf-filename');
-      if (!pdfBox || !pdfFrame) return;
+      const pageInput = document.getElementById('sgk-pdf-page-input');
+      const hintBar = document.getElementById('sgk-pdf-hint-bar');
+      if (!pdfBox || !book) return;
+
+      const safePage = Math.max(1, parseInt(pageNum, 10) || 1);
+      const offset = typeof book.pageOffset === 'number' ? book.pageOffset : 2;
+      const pdfPage = safePage + offset;
+      sgkState.currentPage = safePage;
+      if (pageInput) pageInput.value = String(safePage);
 
       const localObj = sgkState.bookPdfs[book.id];
       const driveUrl = getEffectiveBookDriveUrl(book.id);
       if (localObj) {
-        pdfFrame.src = `${localObj.url}#page=${pageNum || 1}`;
-        if (pdfName) pdfName.textContent = `${book.title} — Trang ${pageNum || 1} (${localObj.name})`;
+        mountFreshPdfIframe(`${localObj.url}#page=${pdfPage}&view=FitH`);
+        if (pdfName) pdfName.textContent = `${book.title} — Trang SGK ${safePage} (PDF trang ${pdfPage})`;
+        if (hintBar) hintBar.classList.add('hidden');
         pdfBox.classList.remove('hidden');
       } else if (driveUrl) {
-        pdfFrame.src = toDrivePreviewUrl(driveUrl);
-        if (pdfName) pdfName.textContent = `${book.title} — Xem từ Kho Học Liệu Số / Google Drive (Tìm tới trang ${pageNum || 1})`;
+        const previewBase = toDrivePreviewUrl(driveUrl);
+        mountFreshPdfIframe(`${previewBase}#page=${pdfPage}`);
+        if (pdfName) pdfName.textContent = `${book.title} — Trang SGK ${safePage} (PDF trang ${pdfPage})`;
+        if (hintBar) {
+          hintBar.innerHTML = `<span>💡 Đang mở <strong>Trang SGK ${safePage}</strong> (tương ứng <strong>trang ${pdfPage}</strong> trong tệp PDF). Nếu trình xem Google Drive chưa tự cuộn tới trang ${pdfPage}, thầy gõ số <strong>${pdfPage}</strong> ở thanh số trang bên dưới hoặc bấm <strong>📂 Chọn PDF sách này</strong> trên máy để tự nhảy trang tức thì.</span>`;
+          hintBar.classList.remove('hidden');
+        }
         pdfBox.classList.remove('hidden');
       }
     }
@@ -7810,6 +7895,41 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       const detailContainer = document.getElementById('sgk-lesson-detail');
       if (detailContainer && detailContainer.children.length >= 1) {
         detailContainer.insertBefore(pdfBar, detailContainer.children[1] || null);
+
+        // Render exact periods from KHDH_KHOI5_DATA (the user's uploaded KHDH Khối 5 Excel)
+        const khdhPeriods = findKhdhPeriodsForSgkLesson(book, lesson);
+        if (khdhPeriods.length) {
+          const perBox = document.createElement('div');
+          perBox.className = 'p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 space-y-2 text-xs';
+          perBox.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-sky-900 dark:text-sky-200">📅 Các tiết dạy đúng theo KHDH Khối 5 đã tải lên (${khdhPeriods.length} tiết)</div>
+              <span class="text-[11px] text-sky-700 dark:text-sky-300">Bấm chọn đúng tiết để soạn KHBD</span>
+            </div>
+            <div class="space-y-1.5">
+              ${khdhPeriods.map((kp, idx) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-sky-100 dark:border-sky-900/60">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 font-bold text-[10px]">Tuần ${escapeHtml(kp.w)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[10px]">Tiết ${escapeHtml(kp.p)}</span>
+                      <span class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(kp.t)}</span>
+                    </div>
+                    ${kp.a ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">🌿 Điều chỉnh/Tích hợp: ${escapeHtml(kp.a)}</div>` : ''}
+                  </div>
+                  <button type="button" data-sgk-khdh-idx="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white">✨ Soạn Tiết ${escapeHtml(kp.p)}</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          detailContainer.insertBefore(perBox, pdfBar.nextSibling);
+          perBox.querySelectorAll('[data-sgk-khdh-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const kp = khdhPeriods[Number(btn.getAttribute('data-sgk-khdh-idx'))];
+              applySgkLessonToKHBD(book.id, sgkState.activeChapterIdx, sgkState.activeLessonIdx, kp);
+            });
+          });
+        }
       }
 
       document.getElementById('sgk-open-page-now-btn')?.addEventListener('click', () => {
@@ -7844,9 +7964,9 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
         renderActiveBookTocAndLesson();
       });
 
-      // Auto-sync PDF viewer page if this book's PDF is already open
+      // Auto-jump PDF viewer to this lesson's exact page whenever the viewer is open
       const pdfBoxEl = document.getElementById('sgk-pdf-viewer-box');
-      if (pdfBoxEl && !pdfBoxEl.classList.contains('hidden') && sgkState.bookPdfs[book.id]) {
+      if (pdfBoxEl && !pdfBoxEl.classList.contains('hidden') && (sgkState.bookPdfs[book.id] || getEffectiveBookDriveUrl(book.id))) {
         openBookPdfViewer(book, lesson.page);
       }
 
@@ -7864,11 +7984,13 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       });
     }
 
-    function applySgkLessonToKHBD(bookId, chIdx, lesIdx) {
+    function applySgkLessonToKHBD(bookId, chIdx, lesIdx, khdhPeriod = null) {
       const book = SGK_CATALOG.find(b => b.id === bookId);
       if (!book) return;
       const chapter = book.chapters[chIdx] || book.chapters[0];
       const lesson = chapter.lessons[lesIdx] || chapter.lessons[0];
+      const matchedPeriods = findKhdhPeriodsForSgkLesson(book, lesson);
+      const kp = khdhPeriod || matchedPeriods[0] || null;
       const content = getSgkLessonContent(book, chapter, lesson);
 
       // Set Grade 5 & refresh subject list
@@ -7901,9 +8023,22 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       const equipEl = document.getElementById('lp-equip');
       const sgkTextarea = document.getElementById('lp-sgk-content');
 
-      if (titleEl) titleEl.value = lesson.title;
-      if (chapterEl) chapterEl.value = `${chapter.title} (${book.shortTitle}, tr. ${lesson.page})`;
-      if (equipEl) equipEl.value = content.gvAids;
+      const finalTitle = kp && kp.t ? kp.t : lesson.title;
+      const weekEl = document.getElementById('lp-week-select');
+      const periodInputEl = document.getElementById('lp-period-input');
+      const notesEl = document.getElementById('lp-notes');
+
+      if (titleEl) titleEl.value = finalTitle;
+      if (chapterEl) chapterEl.value = (kp && kp.tp) ? kp.tp : `${chapter.title} (${book.shortTitle}, tr. ${lesson.page})`;
+      if (equipEl) equipEl.value = (kp && kp.e) ? kp.e : '';
+      if (notesEl) notesEl.value = (kp && kp.a) ? kp.a : '';
+      if (kp && weekEl) {
+        const wStr = String(kp.w || '');
+        if (Array.from(weekEl.options).some(o => o.value === wStr)) weekEl.value = wStr;
+      }
+      if (periodInputEl) {
+        periodInputEl.value = kp ? `Tuần ${kp.w} - Tiết ${kp.p}` : '';
+      }
 
       // Keep #lp-sgk-content clean (leave blank for curated/structured plan so clicking Soạn KHBD never mixes Khởi động into Khám phá)
       if (sgkTextarea) {
@@ -7926,7 +8061,7 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       // Store active structured SGK plan for exact 4-phase 2-column rendering
       window._activeSgkPlan = {
         subject: book.subject,
-        title: lesson.title,
+        title: finalTitle,
         yccd: content.yccd,
         gvAids: content.gvAids,
         hsAids: content.hsAids,
@@ -8035,10 +8170,26 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
           showToast(`Đã mở file PDF: ${file.name}`, 'success');
         });
       }
-      if (pdfClose && pdfBox && pdfFrame) {
+      const jumpToPageInput = (delta = 0) => {
+        const book = SGK_CATALOG.find(b => b.id === sgkState.activeBookId) || SGK_CATALOG[0];
+        const inp = document.getElementById('sgk-pdf-page-input');
+        if (!book || !inp) return;
+        const target = Math.max(1, (parseInt(inp.value, 10) || sgkState.currentPage || 1) + delta);
+        inp.value = String(target);
+        openBookPdfViewer(book, target);
+      };
+      document.getElementById('sgk-pdf-jump-btn')?.addEventListener('click', () => jumpToPageInput(0));
+      document.getElementById('sgk-pdf-prev-btn')?.addEventListener('click', () => jumpToPageInput(-1));
+      document.getElementById('sgk-pdf-next-btn')?.addEventListener('click', () => jumpToPageInput(1));
+      document.getElementById('sgk-pdf-page-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); jumpToPageInput(0); }
+      });
+
+      if (pdfClose && pdfBox) {
         pdfClose.addEventListener('click', () => {
           pdfBox.classList.add('hidden');
-          pdfFrame.src = '';
+          const curFrame = document.getElementById('sgk-pdf-iframe');
+          if (curFrame) curFrame.src = 'about:blank';
           if (sgkState.pdfUrl) {
             URL.revokeObjectURL(sgkState.pdfUrl);
             sgkState.pdfUrl = null;
