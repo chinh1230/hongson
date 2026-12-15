@@ -803,6 +803,12 @@
               <div>
                 <label class="block text-xs font-semibold mb-1">Câu hỏi / Bài tập SGK cụ thể (nhập hoặc dán để ghép 2 cột kèm đáp án)</label>
                 <textarea id="lp-sgk-content" rows="3" placeholder="VD:&#10;Câu 1: 5 x 5 bằng bao nhiêu?&#10;Bài 1: Tính 24 + 18; 6 x 7; 48 : 6&#10;(Hoặc dán đề bài tập SGK / để trống để dùng bài mẫu thật hoặc soạn bằng AI)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Chèn nhanh dạng Tiểu học:</span>
+                  <button type="button" id="lp-ins-dattinh" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100">➕ Đặt tính</button>
+                  <button type="button" id="lp-ins-otrong" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100">⬜ Điền ô trống</button>
+                  <button type="button" id="lp-ins-kebang" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100">📊 Kẻ bảng / ô</button>
+                </div>
               </div>
               <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -2459,10 +2465,311 @@ Hoàng Đức Mạnh</textarea>
       }
     }
 
+    
+    // ==================== ĐỊNH DẠNG BÀI TẬP TIỂU HỌC (ĐẶT TÍNH, ĐIỀN Ô TRỐNG, KẺ BẢNG) ====================
+    function fmtVnNum(n) {
+      if (typeof n !== 'number' || !Number.isFinite(n)) return String(n);
+      const rounded = Math.round(n * 1000000) / 1000000;
+      return String(rounded).replace('.', ',');
+    }
+
+    function parseVnNum(str) {
+      const cleaned = String(str || '').trim().replace(/\s+/g, '').replace(',', '.');
+      const v = Number(cleaned);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function renderBlankBox(val) {
+      const text = val === undefined || val === null || val === '' ? '&nbsp;&nbsp;&nbsp;' : escapeHtml(String(val));
+      const weight = val === undefined || val === null || val === '' ? 'normal' : 'bold';
+      return `<span style="display:inline-block;min-width:22pt;padding:0 3pt;margin:0 2pt;border:1px solid #000;text-align:center;line-height:1.15;font-weight:${weight};color:#000;background:#fff;">${text}</span>`;
+    }
+
+    function renderMiniGridTable(headers, rows) {
+      const thStyle = 'border:1px solid #000;padding:2pt 5pt;text-align:center;font-weight:bold;color:#000;background:none;';
+      const tdStyle = 'border:1px solid #000;padding:2pt 5pt;text-align:center;color:#000;background:none;';
+      const headHtml = headers && headers.length
+        ? `<tr>${headers.map(h => `<th style="${thStyle}">${h}</th>`).join('')}</tr>`
+        : '';
+      const bodyHtml = (rows || []).map(r =>
+        `<tr>${r.map(c => `<td style="${tdStyle}">${c === '' || c === null || c === undefined ? '&nbsp;' : c}</td>`).join('')}</tr>`
+      ).join('');
+      return `<table style="border-collapse:collapse;border:1px solid #000;margin:4pt 0;font-family:'Times New Roman',serif;font-size:12.5pt;color:#000;">${headHtml}${bodyHtml}</table>`;
+    }
+
+    function renderDatTinhHtml(aRaw, opRaw, bRaw) {
+      const aNorm = String(aRaw || '').trim().replace('.', ',');
+      const bNorm = String(bRaw || '').trim().replace('.', ',');
+      const aNum = parseVnNum(aNorm);
+      const bNum = parseVnNum(bNorm);
+      if (isNaN(aNum) || isNaN(bNum)) return '';
+
+      const op = /[x×*]/i.test(opRaw) ? '×' : /[:\/÷]/.test(opRaw) ? ':' : opRaw === '-' ? '–' : '+';
+      const wrapStyle = "display:inline-table;border-collapse:collapse;margin:4pt 14pt 6pt 0;font-family:'Courier New','Times New Roman',monospace;font-size:13pt;line-height:1.25;color:#000;vertical-align:top;";
+      const numCell = 'border:none;padding:0 2pt;text-align:right;white-space:pre;color:#000;background:none;';
+      const opCell = 'border:none;padding:0 3pt 0 0;text-align:center;vertical-align:middle;color:#000;background:none;';
+
+      // 1. Phép cộng & Phép trừ (căn thẳng dấu phẩy / hàng đơn vị)
+      if (op === '+' || op === '–') {
+        const resVal = op === '+' ? (aNum + bNum) : (aNum - bNum);
+        const aDec = (aNorm.split(',')[1] || '').length;
+        const bDec = (bNorm.split(',')[1] || '').length;
+        const maxDec = Math.max(aDec, bDec);
+        const padDec = (s) => {
+          if (maxDec === 0) return s;
+          const parts = s.split(',');
+          const dec = (parts[1] || '').padEnd(maxDec, ' ');
+          return parts[0] + (parts[1] !== undefined ? ',' + dec : ' ' + ' '.repeat(maxDec));
+        };
+        const resStr = maxDec > 0
+          ? (Math.round(resVal * Math.pow(10, maxDec)) / Math.pow(10, maxDec)).toFixed(maxDec).replace('.', ',')
+          : fmtVnNum(resVal);
+        const line1 = padDec(aNorm);
+        const line2 = padDec(bNorm);
+        const line3 = padDec(resStr);
+        return `<table style="${wrapStyle}">
+          <tr><td style="${opCell}"></td><td style="${numCell}">${escapeHtml(line1)}</td></tr>
+          <tr><td style="${opCell}">${op}</td><td style="${numCell}border-bottom:1.2px solid #000;">${escapeHtml(line2)}</td></tr>
+          <tr><td style="${opCell}"></td><td style="${numCell}font-weight:bold;">${escapeHtml(line3)}</td></tr>
+        </table>`;
+      }
+
+      // 2. Phép nhân (có đầy đủ các tích riêng thụt lùi nếu thừa số thứ 2 >= 2 chữ số)
+      if (op === '×') {
+        const aDigits = aNorm.replace(',', '');
+        const bDigits = bNorm.replace(',', '');
+        const decCount = (aNorm.split(',')[1] || '').length + (bNorm.split(',')[1] || '').length;
+        const aInt = parseInt(aDigits, 10);
+        const bInt = parseInt(bDigits, 10);
+        if (isNaN(aInt) || isNaN(bInt)) return '';
+        const prodInt = aInt * bInt;
+        let prodStr = String(prodInt);
+        if (decCount > 0) {
+          while (prodStr.length <= decCount) prodStr = '0' + prodStr;
+          prodStr = prodStr.slice(0, prodStr.length - decCount) + ',' + prodStr.slice(prodStr.length - decCount);
+        }
+
+        const rows = [
+          `<tr><td style="${opCell}"></td><td style="${numCell}">${escapeHtml(aNorm)}</td></tr>`,
+          `<tr><td style="${opCell}">×</td><td style="${numCell}border-bottom:1.2px solid #000;">${escapeHtml(bNorm)}</td></tr>`
+        ];
+
+        const bRev = bDigits.split('').reverse();
+        const nonZeroParts = [];
+        bRev.forEach((ch, idx) => {
+          const d = parseInt(ch, 10);
+          if (!isNaN(d)) {
+            nonZeroParts.push({ val: String(aInt * d), shift: idx });
+          }
+        });
+
+        if (bDigits.length > 1 && nonZeroParts.length > 1) {
+          nonZeroParts.forEach((p, idx) => {
+            const padRight = '\u00A0'.repeat(p.shift);
+            const borderB = idx === nonZeroParts.length - 1 ? 'border-bottom:1.2px solid #000;' : '';
+            rows.push(`<tr><td style="${opCell}"></td><td style="${numCell}${borderB}">${escapeHtml(p.val)}${padRight}</td></tr>`);
+          });
+        }
+        rows.push(`<tr><td style="${opCell}"></td><td style="${numCell}font-weight:bold;">${escapeHtml(prodStr)}</td></tr>`);
+        return `<table style="${wrapStyle}">${rows.join('')}</table>`;
+      }
+
+      // 3. Phép chia dọc chuẩn Tiểu học Việt Nam (gạch dọc + gạch ngang thương)
+      if (op === ':' && bNum !== 0) {
+        const resVal = aNum / bNum;
+        const resStr = fmtVnNum(resVal);
+        const leftSteps = [];
+        // Step-by-step integer long division when both are positive integers
+        if (Number.isInteger(aNum) && Number.isInteger(bNum) && aNum >= 0 && bNum > 0) {
+          const digits = String(aNum);
+          let cur = 0;
+          let started = false;
+          for (let i = 0; i < digits.length; i++) {
+            cur = cur * 10 + parseInt(digits[i], 10);
+            if (!started && cur < bNum && i < digits.length - 1) continue;
+            started = true;
+            const q = Math.floor(cur / bNum);
+            const rem = cur - q * bNum;
+            const nextStr = i < digits.length - 1 ? String(rem) + digits[i + 1] : String(rem);
+            leftSteps.push(nextStr);
+            cur = rem;
+          }
+        } else {
+          // Decimal division concise vertical form
+          const remVal = Math.round((aNum - Math.floor(resVal) * bNum) * 10000) / 10000;
+          leftSteps.push(Math.abs(resVal - Math.round(resVal * 10000) / 10000) < 1e-9 ? '0' : fmtVnNum(remVal));
+        }
+        if (!leftSteps.length) leftSteps.push('0');
+
+        const firstRem = leftSteps[0] || '0';
+        const extraRems = leftSteps.slice(1);
+        const divTableStyle = "display:inline-table;border-collapse:collapse;margin:4pt 14pt 6pt 0;font-family:'Courier New','Times New Roman',monospace;font-size:13pt;line-height:1.25;color:#000;vertical-align:top;";
+        const lCell = 'border:none;border-right:1.2px solid #000;padding:0 6pt 0 2pt;text-align:right;white-space:pre;color:#000;background:none;';
+        const rTop = 'border:none;border-bottom:1.2px solid #000;padding:0 4pt 0 6pt;text-align:left;white-space:pre;color:#000;background:none;';
+        const rBot = 'border:none;padding:0 4pt 0 6pt;text-align:left;white-space:pre;font-weight:bold;color:#000;background:none;';
+        const rEmpty = 'border:none;padding:0 4pt 0 6pt;color:#000;background:none;';
+
+        const rows = [
+          `<tr><td style="${lCell}">${escapeHtml(aNorm)}</td><td style="${rTop}">${escapeHtml(bNorm)}</td></tr>`,
+          `<tr><td style="${lCell}">${escapeHtml(firstRem)}</td><td style="${rBot}">${escapeHtml(resStr)}</td></tr>`
+        ];
+        extraRems.forEach(rm => {
+          rows.push(`<tr><td style="${lCell}">${escapeHtml(rm)}</td><td style="${rEmpty}"></td></tr>`);
+        });
+        return `<table style="${divTableStyle}">${rows.join('')}</table>`;
+      }
+      return '';
+    }
+
+    function solveFillBlankItem(expr) {
+      const s = expr.trim();
+      // Case A: Comparison with blank box (e.g., "12,4 ☐ 12,38" or "3,5 ... 3,50")
+      const cmp = s.match(/^(-?\d+(?:[.,]\d+)?)\s*(?:☐|\[\s*\]|\.\.\.|_+|\?)\s*(-?\d+(?:[.,]\d+)?)$/);
+      if (cmp) {
+        const a = parseVnNum(cmp[1]), b = parseVnNum(cmp[2]);
+        if (!isNaN(a) && !isNaN(b)) {
+          const sign = a > b ? '>' : a < b ? '<' : '=';
+          return {
+            gvHtml: `${escapeHtml(cmp[1])} ${renderBlankBox('')} ${escapeHtml(cmp[2])}`,
+            hsHtml: `${escapeHtml(cmp[1])} ${renderBlankBox(sign)} ${escapeHtml(cmp[2])}`
+          };
+        }
+      }
+      // Case B: Missing right operand (e.g., "5 x ☐ = 25", "12 + ☐ = 30", "48 : ☐ = 6", "30 - ☐ = 12")
+      const missR = s.match(/^(\d+(?:[.,]\d+)?)\s*([+\-x×*:/÷])\s*(?:☐|\[\s*\]|\.\.\.|_+|\?)\s*=\s*(\d+(?:[.,]\d+)?)$/i);
+      if (missR) {
+        const a = parseVnNum(missR[1]), op = missR[2], c = parseVnNum(missR[3]);
+        let ans = NaN;
+        if (op === '+') ans = c - a;
+        else if (op === '-') ans = a - c;
+        else if (/[x×*]/i.test(op)) ans = a !== 0 ? c / a : NaN;
+        else if (/[:\/÷]/.test(op)) ans = c !== 0 ? a / c : NaN;
+        const opDisp = /[x×*]/i.test(op) ? '×' : /[:\/÷]/.test(op) ? ':' : op;
+        if (!isNaN(ans)) {
+          return {
+            gvHtml: `${escapeHtml(missR[1])} ${opDisp} ${renderBlankBox('')} = ${escapeHtml(missR[3])}`,
+            hsHtml: `${escapeHtml(missR[1])} ${opDisp} ${renderBlankBox(fmtVnNum(ans))} = ${escapeHtml(missR[3])}`
+          };
+        }
+      }
+      // Case C: Missing left operand (e.g., "☐ x 5 = 25", "☐ + 12 = 30")
+      const missL = s.match(/^(?:☐|\[\s*\]|\.\.\.|_+|\?)\s*([+\-x×*:/÷])\s*(\d+(?:[.,]\d+)?)\s*=\s*(\d+(?:[.,]\d+)?)$/i);
+      if (missL) {
+        const op = missL[1], b = parseVnNum(missL[2]), c = parseVnNum(missL[3]);
+        let ans = NaN;
+        if (op === '+') ans = c - b;
+        else if (op === '-') ans = c + b;
+        else if (/[x×*]/i.test(op)) ans = b !== 0 ? c / b : NaN;
+        else if (/[:\/÷]/.test(op)) ans = c * b;
+        const opDisp = /[x×*]/i.test(op) ? '×' : /[:\/÷]/.test(op) ? ':' : op;
+        if (!isNaN(ans)) {
+          return {
+            gvHtml: `${renderBlankBox('')} ${opDisp} ${escapeHtml(missL[2])} = ${escapeHtml(missL[3])}`,
+            hsHtml: `${renderBlankBox(fmtVnNum(ans))} ${opDisp} ${escapeHtml(missL[2])} = ${escapeHtml(missL[3])}`
+          };
+        }
+      }
+      // Case D: Result in blank box (e.g., "5 x 5 = ☐")
+      const missRes = s.match(/^(\d+(?:[.,]\d+)?\s*[+\-x×*:/÷]\s*\d+(?:[.,]\d+)?)\s*=\s*(?:☐|\[\s*\]|\.\.\.|_+|\?)$/i);
+      if (missRes) {
+        const ev = safeEvalMathExpr(missRes[1]);
+        if (ev) {
+          return {
+            gvHtml: `${escapeHtml(ev.displayExpr)} = ${renderBlankBox('')}`,
+            hsHtml: `${escapeHtml(ev.displayExpr)} = ${renderBlankBox(ev.result)}`
+          };
+        }
+      }
+      return null;
+    }
+
+    function parseGridTableLine(line) {
+      // Syntax: "Bảng: Col1 | Col2 | Col3 ;; r1c1 | r1c2 | ... ;; r2c1 | r2c2 | ..."
+      const cleaned = line.replace(/^(?:bài\s*\d+\s*[:.]\s*)?(?:kẻ\s*bảng|bảng)\s*[:\-]\s*/i, '').trim();
+      const rawRows = cleaned.split(/\s*;;\s*/).map(r => r.split(/\s*\|\s*/).map(c => c.trim()));
+      if (rawRows.length < 2) return null;
+      const headers = rawRows[0].map(h => escapeHtml(h));
+      const hJoined = rawRows[0].join(' ').toLowerCase();
+      const gvRows = [];
+      const hsRows = [];
+
+      for (let i = 1; i < rawRows.length; i++) {
+        const r = rawRows[i];
+        const gvR = r.map(c => (/^(?:\.\.\.|_+|☐|\?|\[\s*\])$/.test(c) ? '' : escapeHtml(c)));
+        const hsR = r.map((c, idx) => {
+          if (!/^(?:\.\.\.|_+|☐|\?|\[\s*\])$/.test(c)) return escapeHtml(c);
+          // Auto-calculate last column from first 2 numeric values when possible
+          const nums = r.slice(0, idx).map(x => parseVnNum(x.replace(/[^\d.,-]/g, ''))).filter(v => !isNaN(v));
+          if (nums.length >= 2) {
+            const [a, b] = nums;
+            if (/tổng|cộng/.test(hJoined)) return `<strong>${fmtVnNum(a + b)}</strong>`;
+            if (/hiệu|trừ/.test(hJoined)) return `<strong>${fmtVnNum(a - b)}</strong>`;
+            if (/tích|nhân|diện tích hình chữ nhật/.test(hJoined)) return `<strong>${fmtVnNum(a * b)}</strong>`;
+            if (/thương|chia|vận tốc/.test(hJoined) && b !== 0) return `<strong>${fmtVnNum(a / b)}</strong>`;
+            if (/tam giác/.test(hJoined)) return `<strong>${fmtVnNum((a * b) / 2)}</strong>`;
+            if (/chu vi hình chữ nhật/.test(hJoined)) return `<strong>${fmtVnNum((a + b) * 2)}</strong>`;
+          }
+          return '<strong>...</strong>';
+        });
+        gvRows.push(gvR);
+        hsRows.push(hsR);
+      }
+
+      return {
+        gvTable: renderMiniGridTable(headers, gvRows),
+        hsTable: renderMiniGridTable(headers, hsRows)
+      };
+    }
+
     function parseUserSgkToPairs(rawText, subject) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const pairs = [];
       for (const line of lines) {
+        // 0A. Kẻ bảng / Kẻ ô: "Bảng: Số hạng | Số hạng | Tổng ;; 12,5 | 7,4 | ... ;; 8,6 | 15,25 | ..."
+        if (/^(?:bài\s*\d+\s*[:.]\s*)?(?:kẻ\s*bảng|bảng)\s*[:\-]/i.test(line) && line.includes(';;')) {
+          const grid = parseGridTableLine(line);
+          if (grid) {
+            const labelMatch = line.match(/^(bài\s*\d+\s*[:.]?)/i);
+            const lbl = labelMatch ? labelMatch[1] + ' ' : '';
+            pairs.push([
+              `- ${escapeHtml(lbl)}GV yêu cầu HS hoàn thành bảng sau:${grid.gvTable}`,
+              `- HS hoàn thành bảng:${grid.hsTable}`
+            ]);
+            continue;
+          }
+        }
+
+        // 0B. Đặt tính rồi tính (vertical +, -, ×, Vietnamese long division :)
+        if (/đặt\s*tính/i.test(line)) {
+          const binExprs = [...line.matchAll(/(\d+(?:[.,]\d+)?)\s*([+\-x×*:/÷])\s*(\d+(?:[.,]\d+)?)/gi)];
+          if (binExprs.length > 0) {
+            const blocks = binExprs.map(m => renderDatTinhHtml(m[1], m[2], m[3])).filter(Boolean);
+            if (blocks.length > 0) {
+              pairs.push([
+                `- GV yêu cầu HS thực hiện: ${escapeHtml(line)}`,
+                `- HS đặt tính rồi tính:<div style="margin-top:3pt;">${blocks.join('')}</div>`
+              ]);
+              continue;
+            }
+          }
+        }
+
+        // 0C. Điền vào ô trống / Điền dấu (>, <, =)
+        if (/[☐?]|\[\s*\]|\.\.\.|_{2,}/.test(line) && !line.includes('|') && !line.includes('=>')) {
+          const prefixMatch = line.match(/^((?:bài|câu)\s*\d+[^:]*:\s*|điền[^:]*:\s*)/i);
+          const prefix = prefixMatch ? prefixMatch[1] : '';
+          const body = prefix ? line.slice(prefix.length) : line;
+          const items = body.split(/\s*;\s*/).map(x => x.trim()).filter(Boolean);
+          const solved = items.map(it => solveFillBlankItem(it)).filter(Boolean);
+          if (solved.length > 0) {
+            pairs.push([
+              `- GV yêu cầu HS ${prefix ? escapeHtml(prefix) : 'điền vào ô trống:'}<br/>${solved.map(s => '+ ' + s.gvHtml).join('<br/>')}`,
+              `- HS điền vào ô trống:<br/>${solved.map(s => '+ ' + s.hsHtml).join('<br/>')}`
+            ]);
+            continue;
+          }
+        }
+
         // Check if line already has explicit "GV | HS" or "GV => HS" separator
         if (line.includes('|') || line.includes('=>')) {
           const parts = line.includes('|') ? line.split('|') : line.split('=>');
@@ -2817,7 +3124,8 @@ YÊU CẦU BẮT BUỘC:
   ]
 }
 2. Trong mảng "pairs", MỖI thao tác/câu hỏi của GV phải ghép đúng 1 dòng ngang với thao tác/đáp án/bài giải THẬT của HS (ví dụ: bên GV hỏi "5 × 5 bằng bao nhiêu?" thì bên HS cùng hàng ghi "5 × 5 = 25").
-3. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS trả lời câu hỏi SGK" hay "Viết lời giải trung gian". Mọi câu hỏi tìm hiểu bài, bài tập Toán/Tiếng Việt/Khoa học đều phải có ĐÁP ÁN / BÀI GIẢI / ĐÁP SỐ THẬT đầy đủ và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS.`;
+3. Với các bài Toán Tiểu học có dạng "Đặt tính rồi tính", BẮT BUỘC trình bày cột HS theo dạng đặt tính dọc bằng bảng HTML nhỏ gọn (border-collapse:collapse, gạch ngang border-bottom:1.2px solid #000, phép chia dùng gạch dọc border-right:1.2px solid #000 ngăn số bị chia và số chia); với bài điền ô trống dùng <span style="display:inline-block;min-width:22pt;border:1px solid #000;text-align:center;">đáp án</span> (cột GV để ô trống, cột HS điền đáp án); với bài kẻ bảng dùng <table style="border-collapse:collapse;border:1px solid #000;"> (cột GV để ô trống, cột HS điền đủ kết quả).
+4. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS trả lời câu hỏi SGK" hay "Viết lời giải trung gian". Mọi câu hỏi tìm hiểu bài, bài tập Toán/Tiếng Việt/Khoa học đều phải có ĐÁP ÁN / BÀI GIẢI / ĐÁP SỐ THẬT đầy đủ và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS.`;
     }
 
     async function generateLessonPlanWithAI() {
@@ -6365,15 +6673,85 @@ YÊU CẦU BẮT BUỘC:
       'Bài 19: Phép cộng số thập phân': {
         yccd: [
           'Thực hiện được phép cộng hai số thập phân bằng cách đặt tính thẳng dấu phẩy.',
-          'Vận dụng phép cộng số thập phân để giải các bài toán thực tế.'
+          'Vận dụng phép cộng số thập phân để điền bảng, điền dấu và giải bài toán thực tế.'
         ],
-        gvAids: 'SGK Toán 5 Tập 1 (tr. 65), bảng phụ, thẻ tính.',
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 65), bảng phụ kẻ sẵn, thẻ tính.',
         hsAids: 'SGK Toán 5 Tập 1, bảng con, vở ô li.',
         warmup: ['GV cho HS tính nhẩm nhanh: 24 + 18 = ?; 135 + 47 = ?', 'HS tính và nêu kết quả: 24 + 18 = 42; 135 + 47 = 182.'],
-        discover: ['GV nêu bài toán SGK: Đoạn dây thứ nhất dài 1,84 m, đoạn thứ hai dài 2,45 m. Hỏi cả hai đoạn dài bao nhiêu mét? GV hướng dẫn đặt tính thẳng dấu phẩy.', 'HS thực hiện: 1,84 + 2,45 = 4,29 (m). Rút ra quy tắc: Đặt tính thẳng dấu phẩy, cộng như số tự nhiên, viết dấu phẩy ở tổng thẳng cột.'],
+        discover: [
+          'GV nêu bài toán SGK: Đoạn dây thứ nhất dài 1,84 m, đoạn thứ hai dài 2,45 m. Hỏi cả hai đoạn dài bao nhiêu mét? GV hướng dẫn đặt tính thẳng dấu phẩy.',
+          () => `HS đặt tính và rút ra quy tắc (đặt tính thẳng dấu phẩy, cộng như số tự nhiên, viết dấu phẩy ở tổng thẳng cột):<br/>${renderDatTinhHtml('1,84', '+', '2,45')}`
+        ],
         exercises: [
-          ['Bài 1 (SGK tr. 66): Đặt tính rồi tính: a) 3,7 + 4,5; b) 15,8 + 6,42; c) 0,75 + 2,9.', 'a) 3,7 + 4,5 = 8,2; b) 15,8 + 6,42 = 22,22; c) 0,75 + 2,9 = 3,65.'],
-          ['Bài 2 (SGK tr. 66): Một thùng gạo buổi sáng bán 12,5 kg, buổi chiều bán 18,75 kg. Hỏi cả ngày bán được bao nhiêu ki-lô-gam gạo?', 'Bài giải: Cả ngày bán được số ki-lô-gam gạo là: 12,5 + 18,75 = 31,25 (kg). Đáp số: 31,25 kg.']
+          [
+            'Bài 1 (SGK tr. 66): Đặt tính rồi tính:<br/>a) 3,7 + 4,5 &nbsp;&nbsp; b) 15,8 + 6,42 &nbsp;&nbsp; c) 0,75 + 2,9',
+            () => `HS đặt tính rồi tính:<br/>${renderDatTinhHtml('3,7', '+', '4,5')}${renderDatTinhHtml('15,8', '+', '6,42')}${renderDatTinhHtml('0,75', '+', '2,9')}`
+          ],
+          [
+            () => `Bài 2 (Kẻ bảng – Điền số thích hợp vào ô trống):${renderMiniGridTable(['Số hạng', 'Số hạng', 'Tổng'], [['12,5', '18,75', ''], ['4,36', '9,8', '']])}`,
+            () => `HS hoàn thành bảng:${renderMiniGridTable(['Số hạng', 'Số hạng', 'Tổng'], [['12,5', '18,75', '<strong>31,25</strong>'], ['4,36', '9,8', '<strong>14,16</strong>']])}`
+          ]
+        ]
+      },
+      'Bài 20: Phép trừ hai số thập phân': {
+        yccd: [
+          'Thực hiện được đặt tính và trừ hai số thập phân (kể cả trường hợp phần thập phân có số chữ số khác nhau).',
+          'Vận dụng giải bài toán có lời văn và điền dấu so sánh vào ô trống.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 68), bảng phụ, thẻ bài tập.',
+        hsAids: 'SGK Toán 5 Tập 1, bảng con, vở ô li.',
+        warmup: ['GV gọi 2 HS đặt tính trên bảng con: 15,8 + 6,42.', () => `HS đặt tính:<br/>${renderDatTinhHtml('15,8', '+', '6,42')}`],
+        discover: [
+          'GV nêu ví dụ SGK: Đoạn dây dài 4,29 m, cắt đi 1,84 m. Còn lại bao nhiêu mét? Hướng dẫn đặt tính thẳng dấu phẩy.',
+          () => `HS đặt tính rồi trừ:<br/>${renderDatTinhHtml('4,29', '-', '1,84')}`
+        ],
+        exercises: [
+          [
+            'Bài 1 (SGK tr. 69): Đặt tính rồi tính:<br/>a) 68,4 – 25,7 &nbsp;&nbsp; b) 45,2 – 18,75 &nbsp;&nbsp; c) 17 – 4,8',
+            () => `HS đặt tính rồi tính:<br/>${renderDatTinhHtml('68,4', '-', '25,7')}${renderDatTinhHtml('45,2', '-', '18,75')}${renderDatTinhHtml('17', '-', '4,8')}`
+          ],
+          [
+            () => `Bài 2 (Điền dấu &gt;, &lt;, = vào ô trống):<br/>+ 15,6 – 4,2 ${renderBlankBox('')} 11,4<br/>+ 20 – 7,5 ${renderBlankBox('')} 12,8`,
+            () => `HS điền dấu vào ô trống:<br/>+ 15,6 – 4,2 ${renderBlankBox('=')} 11,4 (vì 11,4 = 11,4)<br/>+ 20 – 7,5 ${renderBlankBox('<')} 12,8 (vì 12,5 &lt; 12,8)`
+          ]
+        ]
+      },
+      'Bài 21: Phép nhân số thập phân': {
+        yccd: [
+          'Thực hiện được đặt tính rồi tính phép nhân số thập phân với số tự nhiên và với số thập phân (ghi đầy đủ các tích riêng và đánh dấu phẩy ở tích).',
+          'Vận dụng giải các bài toán thực tế về chu vi, diện tích.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 71), bảng phụ.',
+        hsAids: 'SGK Toán 5 Tập 1, bảng con, vở ô li.',
+        warmup: ['GV hỏi: Muốn nhân hai số tự nhiên 24 × 12 ta đặt tính như thế nào?', () => `HS đặt tính:<br/>${renderDatTinhHtml('24', '×', '12')}`],
+        discover: [
+          'GV nêu ví dụ SGK: Tính 24,5 × 1,2. Hướng dẫn HS nhân như số tự nhiên rồi đếm tổng chữ số phần thập phân (2 chữ số) để tách dấu phẩy ở tích.',
+          () => `HS đặt tính nhân (có 2 tích riêng):<br/>${renderDatTinhHtml('24,5', '×', '1,2')}`
+        ],
+        exercises: [
+          [
+            'Bài 1 (SGK tr. 73): Đặt tính rồi tính:<br/>a) 3,6 × 4 &nbsp;&nbsp; b) 14,5 × 2,3 &nbsp;&nbsp; c) 6,25 × 1,4',
+            () => `HS đặt tính rồi tính:<br/>${renderDatTinhHtml('3,6', '×', '4')}${renderDatTinhHtml('14,5', '×', '2,3')}${renderDatTinhHtml('6,25', '×', '1,4')}`
+          ]
+        ]
+      },
+      'Bài 22: Phép chia số thập phân': {
+        yccd: [
+          'Thực hiện được đặt tính chia dọc kiểu Việt Nam đối với phép chia số tự nhiên và số thập phân.',
+          'Vận dụng tính toán cẩn thận vào bài toán có lời văn.'
+        ],
+        gvAids: 'SGK Toán 5 Tập 1 (tr. 76), bảng phụ.',
+        hsAids: 'SGK Toán 5 Tập 1, bảng con, vở ô li.',
+        warmup: ['GV cho HS đặt tính chia nhanh: 125 : 5.', () => `HS đặt tính chia dọc:<br/>${renderDatTinhHtml('125', ':', '5')}`],
+        discover: [
+          'GV hướng dẫn chia một số thập phân cho một số tự nhiên: chia phần nguyên trước, viết dấu phẩy vào thương rồi hạ phần thập phân chia tiếp (VD: 8,4 : 4; 72,58 : 19).',
+          () => `HS đặt tính chia dọc:<br/>${renderDatTinhHtml('8,4', ':', '4')}${renderDatTinhHtml('72,58', ':', '19')}`
+        ],
+        exercises: [
+          [
+            'Bài 1 (SGK tr. 78): Đặt tính rồi tính:<br/>a) 156 : 12 &nbsp;&nbsp; b) 26,5 : 5 &nbsp;&nbsp; c) 14,4 : 1,2',
+            () => `HS đặt tính chia dọc:<br/>${renderDatTinhHtml('156', ':', '12')}${renderDatTinhHtml('26,5', ':', '5')}${renderDatTinhHtml('14,4', ':', '1,2')}`
+          ]
         ]
       },
       'Bài 25: Hình tam giác. Diện tích hình tam giác': {
@@ -6615,12 +6993,14 @@ YÊU CẦU BẮT BUỘC:
 
     // Smart builder for ANY of the 250+ lessons in the 10 Grade 5 textbooks
     function getSgkLessonContent(book, chapter, lesson) {
+      const resolveCell = (c) => (typeof c === 'function' ? c() : c);
+      const resolveRow = ([g, h]) => [resolveCell(g), resolveCell(h)];
       const exact = SGK_LESSON_BANK[lesson.title];
       if (exact) {
         const pairs = [
-          { phase: '1. Khởi động (5 phút)', rows: [exact.warmup] },
-          { phase: '2. Khám phá / Hình thành kiến thức mới (12 phút)', rows: [exact.discover] },
-          { phase: '3. Luyện tập, thực hành (13 phút)', rows: exact.exercises },
+          { phase: '1. Khởi động (5 phút)', rows: [resolveRow(exact.warmup)] },
+          { phase: '2. Khám phá / Hình thành kiến thức mới (12 phút)', rows: [resolveRow(exact.discover)] },
+          { phase: '3. Luyện tập, thực hành (13 phút)', rows: exact.exercises.map(resolveRow) },
           { phase: '4. Vận dụng, trải nghiệm (5 phút)', rows: [
             [`GV hệ thống lại trọng tâm bài “${lesson.title}” (${book.shortTitle}, tr. ${lesson.page}), dặn dò HS vận dụng vào thực tế và chuẩn bị bài sau.`, 'HS lắng nghe, nhắc lại kiến thức trọng tâm vừa học và ghi nhớ nhiệm vụ về nhà.']
           ]}
@@ -7047,8 +7427,8 @@ YÊU CẦU BẮT BUỘC:
                   </tr>
                   ${sec.rows.map(([gv, hs]) => `
                     <tr class="align-top">
-                      <td class="p-2.5 border-r border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-200">${escapeHtml(gv)}</td>
-                      <td class="p-2.5 text-slate-800 dark:text-slate-100 bg-slate-50/40 dark:bg-slate-800/30">${escapeHtml(hs)}</td>
+                      <td class="p-2.5 border-r border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-200">${/<(?:table|span|br|strong|div)/i.test(gv) ? gv : escapeHtml(gv)}</td>
+                      <td class="p-2.5 text-slate-800 dark:text-slate-100 bg-slate-50/40 dark:bg-slate-800/30">${/<(?:table|span|br|strong|div)/i.test(hs) ? hs : escapeHtml(hs)}</td>
                     </tr>
                   `).join('')}
                 `).join('')}
@@ -7201,7 +7581,9 @@ YÊU CẦU BẮT BUỘC:
       content.pairs.forEach(sec => {
         flatPairs.push([`<strong>${escapeHtml(sec.phase)}</strong>`, '']);
         sec.rows.forEach(([gv, hs]) => {
-          flatPairs.push([`- ${escapeHtml(gv)}`, `- ${escapeHtml(hs)}`]);
+          const gvOut = /<(?:table|span|br|strong|div)/i.test(gv) ? gv : escapeHtml(gv);
+          const hsOut = /<(?:table|span|br|strong|div)/i.test(hs) ? hs : escapeHtml(hs);
+          flatPairs.push([`- ${gvOut}`, `- ${hsOut}`]);
         });
       });
 
@@ -7317,6 +7699,25 @@ YÊU CẦU BẮT BUỘC:
           }
         });
       }
+      // Quick-insert buttons for Tiểu học formats (Đặt tính, Điền ô trống, Kẻ bảng)
+      const appendSgkSample = (snippet) => {
+        const ta = document.getElementById('lp-sgk-content');
+        if (!ta) return;
+        window._activeSgkPlan = null;
+        ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + snippet;
+        ta.focus();
+        showToast('Đã chèn mẫu! Bấm "Soạn Kế hoạch bài dạy" để xem định dạng chuẩn.', 'success');
+      };
+      document.getElementById('lp-ins-dattinh')?.addEventListener('click', () => {
+        appendSgkSample('Bài 1: Đặt tính rồi tính: 15,8 + 6,42; 45,2 - 18,75; 24,5 x 1,2; 125 : 5');
+      });
+      document.getElementById('lp-ins-otrong')?.addEventListener('click', () => {
+        appendSgkSample('Bài 2: Điền số hoặc dấu vào ô trống: 5 x ☐ = 25; 12,4 ☐ 12,38; 3,5 ☐ 3,50');
+      });
+      document.getElementById('lp-ins-kebang')?.addEventListener('click', () => {
+        appendSgkSample('Bài 3: Kẻ bảng: Số hạng | Số hạng | Tổng ;; 12,5 | 18,75 | ... ;; 4,36 | 9,8 | ...');
+      });
+
       // Pre-render the 10 textbooks immediately on load
       renderTextbooksView();
     })();
