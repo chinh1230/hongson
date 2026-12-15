@@ -2125,7 +2125,7 @@ Hoàng Đức Mạnh</textarea>
     function buildDetailedSubjectPlan({ subject, title, grade, book, lessonType, method, chapter, equip, notes }) {
       const s = (subject || '').toLowerCase();
       const t = (title || '').toLowerCase();
-      const ch = chapter ? ` (Chủ đề/Mạch: ${chapter})` : '';
+      const ch = chapter ? ` (${chapter})` : '';
 
       const nLower = (notes || '').toLowerCase();
       let integPhase = '';
@@ -2135,561 +2135,271 @@ Hoàng Đức Mạnh</textarea>
         else integPhase = 'apply';
       }
 
+      // Helper: mỗi mục là 1 cặp song song [gvHtml, hsHtml] để căn dòng chuẩn như mẫu giáo án của trường
+      // 1. TIẾNG VIỆT
       if (s.includes('tiếng việt')) {
-        const isViet = t.includes('viết') || t.includes('lập dàn ý') || t.includes('tả ') || t.includes('kể chuyện') || t.includes('đoạn văn') || t.includes('bài văn');
-        const isLtvc = t.includes('luyện từ') || t.includes('từ đồng nghĩa') || t.includes('từ đa nghĩa') || t.includes('đại từ') || t.includes('kết từ') || t.includes('câu ghép') || t.includes('dấu câu') || t.includes('mở rộng vốn từ');
+        const isViet = t.includes('viết') || t.includes('lập dàn ý') || t.includes('tả ') || t.includes('kể chuyện') || t.includes('đoạn văn') || t.includes('bài văn') || t.includes('chỉnh sửa');
+        const isLtvc = t.includes('luyện từ') || t.includes('điệp từ') || t.includes('từ đồng nghĩa') || t.includes('từ đa nghĩa') || t.includes('đại từ') || t.includes('kết từ') || t.includes('câu ghép') || t.includes('dấu câu') || t.includes('mở rộng vốn từ');
+        const isNoi = t.includes('nói và nghe') || t.includes('trao đổi') || t.includes('chương trình');
+
+        if (isNoi) {
+          return {
+            yccd: [
+              `Giới thiệu, trao đổi được nội dung trọng tâm của bài "${title}"${ch} rõ ràng, mạch lạc, tự tin trước lớp.`,
+              `Năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực giao tiếp và hợp tác trong thảo luận nhóm.`,
+              `Phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm; biết lắng nghe và tôn trọng ý kiến của bạn.`
+            ],
+            gvAids: `${equip ? equip + '; ' : ''}Video (KĐ); Phiếu đánh giá (KP)`,
+            hsAids: `SGK, vở ghi, ý kiến chuẩn bị`,
+            rows: [
+              [`<strong>1. Khởi động</strong><br/>- Cho HS vận động theo nhạc bài hát vui nhộn để tạo không khí.<br/>- Nhận xét, dẫn dắt vào bài mới: <em>"${title}"</em>.`, `- Tham gia vận động.<br/>- Lắng nghe.`],
+              [`<strong>2. Khám phá</strong><br/><strong>2.1. Chuẩn bị</strong><br/>- Gọi 1 HS đọc yêu cầu bài tập.<br/>- Hướng dẫn HS hoạt động theo nhóm tổ: thảo luận, kể tên nội dung/chủ đề liên quan đến "${title}".<br/>- GV gọi đại diện các nhóm khác nhận xét, bổ sung.`, `- 1 HS đọc yêu cầu bài.<br/>- HS thảo luận theo nhóm.<br/>- Đại diện nhóm nêu ý kiến của các bạn trong nhóm (*).<br/>- HS nhận xét.`],
+              [`- GV hướng dẫn các nhóm thảo luận, ghi ngắn gọn nội dung sẽ giới thiệu theo gợi ý:<br/>+ Tên nội dung/chương trình.<br/>+ Thời gian, địa điểm diễn ra.<br/>+ Những điểm đặc sắc, nổi bật.<br/>+ Cảm nghĩ của em.<br/>- GV hỗ trợ các nhóm viết các ý sơ lược.`, `<strong>VD:</strong><br/>+ Tên: Nội dung gắn với chủ đề "${title}".<br/>+ Thời gian, địa điểm: Tại sân trường Trường Tiểu học Văn Phú.<br/>+ Điểm đặc sắc: Các hoạt động/tiết mục sinh động, hấp dẫn...<br/>+ Cảm nghĩ: Em rất yêu thích vì mang lại nhiều niềm vui và bài học bổ ích.<br/>- HS lắng nghe và thực hiện.`],
+              [`<strong>2.2. Trình bày</strong><br/>- GV tổ chức cho HS trình bày trong nhóm, sau đó mời đại diện các nhóm trình bày trước lớp.<br/>- Tổ chức cho các nhóm khác lắng nghe, ghi chép, đóng góp ý kiến.<br/>- GV nhận xét chung, tuyên dương.`, `- HS trình bày trong nhóm và góp thêm ý kiến.<br/>- Đại diện các nhóm trình bày kết quả.<br/>- Cả lớp nhận xét, nêu ý kiến góp ý hoặc bổ sung.<br/>- HS lắng nghe.`],
+              [`<strong>2.3. Đánh giá</strong><br/>- GV cho HS thảo luận, đánh giá bài giới thiệu của các nhóm vào <strong>Phiếu đánh giá</strong> (Nội dung đầy đủ chính xác; Cách trình bày: từ ngữ, tốc độ, giọng nói; Thông tin bổ sung).<br/>- GV nhận xét, khen ngợi những nhóm trình bày tốt.`, `- Các nhóm tham gia thảo luận đánh giá:<br/>+ Nhóm 1: Đầy đủ thông tin, trình bày hấp dẫn.<br/>+ Nhóm 2: Thông tin chính xác, giọng nói lưu loát.<br/>- HS lắng nghe.`],
+              [`<strong>3. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV yêu cầu HS về nhà chia sẻ với người thân suy nghĩ của em về nội dung bài "${title}".<br/>- GV nhận xét tiết dạy. Dặn dò bài về nhà.`, `- HS thực hiện theo yêu cầu.<br/>- HS lắng nghe, rút kinh nghiệm.`]
+            ]
+          };
+        }
 
         if (isViet) {
           return {
-            comp: [
-              `Nhận biết được bố cục, cấu tạo và yêu cầu trọng tâm của kiểu bài trong tiết "${title}"${ch}.`,
-              `Biết quan sát, lựa chọn chi tiết tiêu biểu, sắp xếp ý mạch lạc và viết được đoạn văn/dàn ý đúng yêu cầu, dùng từ gợi tả, diễn đạt tự nhiên, hạn chế lỗi chính tả.`,
-              `Biết đọc lại, tự phát hiện lỗi dùng từ, đặt câu và lắng nghe nhận xét của bạn để chỉnh sửa bài viết.`
+            yccd: [
+              `Viết được (hoặc biết phân tích, đánh giá, chỉnh sửa) dàn ý/đoạn văn/bài văn đúng yêu cầu của bài "${title}"${ch}, biết lựa chọn từ ngữ, câu văn thể hiện cảm xúc, chi tiết tiêu biểu.`,
+              `Phát triển năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực giao tiếp và hợp tác.`,
+              `Phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm; có ý thức tự giác và cẩn thận trong khi viết.`
             ],
-            teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Tranh ảnh minh họa chủ đề "${title}", bảng phụ ghi sẵn sơ đồ cấu tạo bài viết/dàn ý gợi ý, phiếu học tập cá nhân.`,
-            warmupGV: [
-              `Tổ chức trò chơi "Truyền điện kể nhanh": mời 3–4 HS nêu nhanh các từ ngữ gợi tả hoặc hình ảnh quen thuộc gắn với chủ đề "${title}".`,
-              `Nhận xét, khen ngợi và giới thiệu bài mới: "${title}". Ghi tên bài lên bảng.`
-            ],
-            warmupHS: [
-              `HS tham gia trả lời nối tiếp.<br/><em>Dự kiến câu trả lời của HS:</em> Nêu được 3–5 từ ngữ/hình ảnh tiêu biểu, gần gũi với chủ đề "${title}" (màu sắc, âm thanh, hoạt động hoặc cảm xúc nổi bật).`,
-              `Lắng nghe, nhắc lại tên bài và mở SGK ${subject} ${grade} (${book}).`
-            ],
-            explore1GV: [
-              `<strong>Hoạt động 2.1. Tìm hiểu đề bài và phân tích yêu cầu:</strong>`,
-              `Gọi 1–2 HS đọc to đề bài và các gợi ý trong SGK.`,
-              `Đặt câu hỏi định hướng: <em>"Đề bài yêu cầu viết về nội dung gì? Bố cục gồm mấy phần? Cần chọn chi tiết nào tiêu biểu?"</em>`,
-              `Tổ chức thảo luận nhóm đôi, gạch chân từ khóa trọng tâm.`
-            ],
-            explore1HS: [
-              `1–2 HS đọc to đề bài; cả lớp đọc thầm và thảo luận nhóm đôi.`,
-              `<em>Dự kiến câu trả lời của HS:</em><br/>+ Thể loại/yêu cầu: Viết đúng trọng tâm bài "${title}".<br/>+ Bố cục 3 phần: Mở bài (giới thiệu đối tượng/sự việc), Thân bài (trình bày các chi tiết tiêu biểu theo trình tự hợp lí), Kết bài (nêu cảm nghĩ, ấn tượng của bản thân).`
-            ],
-            explore2GV: [
-              `<strong>Hoạt động 2.2. Hướng dẫn tìm ý / xây dựng khung bài viết:</strong>`,
-              `Treo bảng phụ sơ đồ gợi ý các ý chính và cách dùng từ gợi tả, biện pháp so sánh/nhân hóa.`,
-              `Chốt các lưu ý cốt lõi lên bảng.`
-            ],
-            explore2HS: [
-              `Quan sát bảng phụ, lập khung ý ra giấy nháp.`,
-              `<em>Dự kiến sản phẩm tìm ý của HS:</em><br/>+ Mở bài: Giới thiệu trực tiếp hoặc gián tiếp về nội dung bài "${title}".<br/>+ Thân bài: Nêu 2–3 ý lớn kèm từ ngữ gợi tả, câu văn có hình ảnh so sánh.<br/>+ Kết bài: Bày tỏ tình cảm yêu mến, trân trọng hoặc bài học rút ra.`
-            ],
-            practiceGV: [
-              `<strong>Bài tập 1 (Lập dàn ý / Viết đoạn vào vở):</strong> Giao HS làm bài cá nhân theo phương pháp ${method}; GV quan sát, hỗ trợ HS chậm và gợi mở mở rộng cho HS hoàn thành tốt.`,
-              `<strong>Bài tập 2 (Đổi vở góp ý nhóm đôi):</strong> Kiểm tra chéo theo 3 tiêu chí: đúng yêu cầu, câu rõ ý, đúng chính tả.`,
-              `<strong>Bài tập 3 (Trình bày trước lớp):</strong> Mời 2–3 HS đọc bài; GV nhận xét, sửa lỗi trực tiếp và tuyên dương theo Thông tư 27.`,
-              ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-            ],
-            practiceHS: [
-              `HS viết dàn ý/đoạn văn vào vở ô li.<br/><em>Bài làm dự kiến của HS (Bài tập 1–3):</em><br/>+ Trình bày đủ 3 phần Mở bài – Thân bài – Kết bài (hoặc đoạn văn 5–7 câu mạch lạc, có câu mở đoạn, các câu triển khai chi tiết tiêu biểu và câu kết đoạn nêu cảm xúc).<br/>+ Biết sử dụng ít nhất 1–2 hình ảnh so sánh/nhân hóa và từ ngữ gợi tả phù hợp chủ đề "${title}".`,
-              `Đổi vở soát lỗi chính tả, dấu câu với bạn cùng bàn; 2–3 HS đọc bài trước lớp và tiếp thu góp ý.`
-            ],
-            applyGV: [
-              `Giao HS về nhà đọc bài cho người thân nghe, bổ sung 1–2 chi tiết thực tế ở gia đình/địa phương để hoàn thiện bài viết.`,
-              ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-              `Tổng kết tiết học và dặn chuẩn bị bài sau.`
-            ],
-            applyHS: [
-              `Ghi nhớ nhiệm vụ hoàn thiện bài ở nhà.`,
-              `<em>Dự kiến chia sẻ của HS:</em> Nêu được 1 chi tiết thực tế ở nhà/quê hương sẽ bổ sung để bài viết sinh động hơn.`
+            gvAids: `${equip ? equip + '; ' : ''}Video/Slide (KĐ); Bảng tiêu chí đánh giá bài viết`,
+            hsAids: `SGK, vở viết, dàn ý đã chuẩn bị`,
+            rows: [
+              [`<strong>1. Khởi động</strong><br/>- Tổ chức cho HS vận động theo nhạc hoặc trò chơi "Vòng quay chiếc nón" ôn kiến thức viết:<br/>+ Câu 1: Bố cục bài/đoạn văn gồm mấy phần?<br/>+ Câu 2: Khi viết cần lưu ý những điểm nào?<br/>- GV nhận xét, chốt đáp án và dẫn dắt vào bài mới.`, `- HS tham gia hoạt động.<br/>+ Thường có 3 phần: Mở đầu, Triển khai, Kết thúc.<br/>+ Cần đảm bảo đúng bố cục, chi tiết tiêu biểu, từ ngữ giàu cảm xúc và đúng chính tả.<br/>- HS lắng nghe, nhắc lại tựa đề.`],
+              [`<strong>2. Khám phá / Luyện tập</strong><br/>- GV đưa ra đề bài "${title}" và gọi 1 HS đọc to.<br/>- GV yêu cầu HS đọc lại các ý đã chuẩn bị và trả lời câu hỏi:<br/>+ Đề bài yêu cầu những gì?<br/>+ Em chọn đối tượng/nội dung nào để viết?<br/>- GV cho HS đọc ví dụ gợi ý trong SGK và lưu ý cách trình bày, dùng từ, đặt câu.`, `<strong>Bài 1: Thực hiện viết theo yêu cầu đề bài "${title}"</strong><br/>- 1 HS đọc to đề bài, cả lớp lắng nghe.<br/>+ Viết đúng trọng tâm yêu cầu của bài "${title}".<br/>+ HS nêu đối tượng/ý tưởng mình đã chuẩn bị.<br/>- HS đọc ví dụ trong SGK.`],
+              [`- GV cho HS làm bài cá nhân vào vở.<br/>- GV quan sát, đi từng bàn hỗ trợ HS còn lúng túng về kĩ năng diễn đạt; phát hiện những bài viết hay để tuyên dương.<br/>- GV gọi 2–3 HS đọc bài làm trước lớp và nhận xét.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- HS viết bài vào vở (đủ 3 phần Mở đầu – Triển khai – Kết thúc, câu văn mạch lạc, có từ ngữ gợi tả/biểu cảm) (***).<br/>- 2–3 HS đọc bài làm trước lớp; cả lớp lắng nghe và nhận xét.`],
+              [`<strong>2.2. Đọc, soát và chỉnh sửa bài viết</strong><br/>- Cho HS làm việc cá nhân tự đọc lại bài, đối chiếu bảng tiêu chí (Bố cục đủ 3 phần; Chi tiết rõ ràng; Dùng từ ngữ biểu cảm; Không lỗi chính tả) và đổi vở nhóm đôi góp ý cho nhau.<br/>- GV gợi ý HS viết lại 1–2 câu cho hay hơn.<br/>- GV nhận xét, tuyên dương chung.`, `<strong>Bài 2: Đọc, soát và chỉnh sửa bài viết</strong><br/>- HS tự đọc lại bài, rà soát theo bảng tiêu chí (Đạt / Không đạt).<br/>- HS trao đổi nhóm đôi góp ý, tự sửa lỗi chính tả, lỗi dùng từ vào vở.<br/>- 2–3 HS đọc lại câu/đoạn đã chỉnh sửa hay hơn.`],
+              [`<strong>3. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- Tổ chức trò chơi "Ai là người sáng tạo": yêu cầu HS về nhà hoàn thiện lại bài viết và đọc cho người thân nghe.<br/>- GV nhận xét tiết dạy. Dặn dò bài về nhà.`, `- HS tham gia vận dụng kiến thức vào thực tiễn.<br/>- HS lắng nghe, rút kinh nghiệm.`]
             ]
           };
         }
 
         if (isLtvc) {
           return {
-            comp: [
-              `Nhận biết được khái niệm, đặc điểm và tác dụng của đơn vị kiến thức ngôn ngữ trong bài "${title}"${ch}.`,
-              `Vận dụng phân biệt, lựa chọn và sử dụng chính xác từ ngữ/kiểu câu/dấu câu trong bài tập thực hành và khi đặt câu, viết đoạn văn.`,
-              `Mở rộng vốn từ ngữ gắn với chủ điểm và nâng cao kỹ năng diễn đạt mạch lạc.`
+            yccd: [
+              `Nhận biết và củng cố kiến thức về "${title}"${ch}; biết vận dụng làm đúng các bài tập và viết câu, đoạn văn sinh động.`,
+              `Phát triển năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực giao tiếp và hợp tác.`,
+              `Phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm.`
             ],
-            teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Bảng phụ ghi ngữ liệu mẫu và phần Ghi nhớ, thẻ từ thảo luận nhóm, phiếu bài tập.`,
-            warmupGV: [
-              `Tổ chức trò chơi "Tìm nhanh từ đúng" trên bảng con: GV đọc 2 câu ngắn chứa kiến thức liên quan, yêu cầu HS viết nhanh từ khóa cần tìm.`,
-              `Nhận xét, khen ngợi và giới thiệu bài mới "${title}".`
-            ],
-            warmupHS: [
-              `Viết nhanh đáp án vào bảng con và giơ lên.<br/><em>Đáp án dự kiến của HS:</em> Xác định đúng từ loại/thành phần câu hoặc dấu câu theo yêu cầu ôn tập của GV.`,
-              `Nhắc lại tên bài học mới.`
-            ],
-            explore1GV: [
-              `<strong>Hoạt động 2.1. Khám phá ngữ liệu (Nhận xét):</strong>`,
-              `Treo bảng phụ ghi ngữ liệu trong SGK; gọi 1 HS đọc yêu cầu.`,
-              `Chia nhóm 4 thảo luận, dùng thẻ từ phân loại/gạch chân đơn vị kiến thức theo bài "${title}".`
-            ],
-            explore1HS: [
-              `Đọc thầm ngữ liệu và thảo luận nhóm 4.`,
-              `<em>Đáp án dự kiến của HS (Phần Nhận xét):</em> Gạch chân đúng các từ ngữ/vế câu/dấu câu theo yêu cầu SGK; phân loại rõ ràng từng nhóm và giải thích được dấu hiệu nhận biết.`
-            ],
-            explore2GV: [
-              `<strong>Hoạt động 2.2. Rút ra Ghi nhớ:</strong>`,
-              `Mời đại diện 2 nhóm trình bày kết quả và giải thích cách làm.`,
-              `GV dẫn dắt HS rút ra quy tắc; chốt phần <strong>Ghi nhớ</strong> lên bảng.`
-            ],
-            explore2HS: [
-              `Đại diện nhóm báo cáo, nhóm khác nhận xét.`,
-              `<em>Dự kiến câu trả lời chốt Ghi nhớ:</em> Nêu chính xác khái niệm, dấu hiệu nhận biết và tác dụng của đơn vị kiến thức trong bài "${title}"; đọc lại phần Ghi nhớ.`
-            ],
-            practiceGV: [
-              `<strong>Bài tập 1 (Nhận diện):</strong> Yêu cầu HS làm cá nhân vào vở bài tập/bảng con, tìm đúng đơn vị kiến thức trong ngữ liệu SGK.`,
-              `<strong>Bài tập 2 (Thay thế / Lựa chọn):</strong> Thảo luận nhóm đôi chọn từ/dấu câu thích hợp điền vào chỗ trống và giải thích lí do.`,
-              `<strong>Bài tập 3 (Đặt câu / Viết đoạn ngắn):</strong> Yêu cầu HS đặt 1–2 câu hoặc viết đoạn ngắn (3–4 câu) có sử dụng kiến thức bài "${title}". GV hỗ trợ HS chậm, khen ngợi HS sáng tạo.`,
-              ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-            ],
-            practiceHS: [
-              `<em>Đáp án / Bài làm dự kiến của HS:</em><br/>+ <strong>Bài tập 1:</strong> Xác định và gạch chân chính xác các từ ngữ/câu/dấu câu yêu cầu trong từng câu/đoạn của SGK.<br/>+ <strong>Bài tập 2:</strong> Điền đúng từ ngữ/dấu câu phù hợp ngữ cảnh và giải thích rõ lí do lựa chọn.<br/>+ <strong>Bài tập 3:</strong> Đặt được 1–2 câu đúng ngữ pháp, viết hoa đầu câu, có dấu kết thúc câu và dùng đúng kiến thức bài "${title}" (ví dụ gắn với cảnh học tập, gia đình, quê hương).`,
-              `Báo cáo kết quả, kiểm tra chéo và sửa lỗi cùng GV.`
-            ],
-            applyGV: [
-              `Tổ chức trò chơi "Đặt câu tiếp sức" theo tổ có dùng kiến thức vừa học.`,
-              ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-              `Tuyên dương tổ thắng cuộc, chốt kiến thức cần nhớ và dặn chuẩn bị bài sau.`
-            ],
-            applyHS: [
-              `Các tổ thi đua đặt câu nối tiếp.<br/><em>Dự kiến câu mẫu của HS:</em> Mỗi tổ nêu được ít nhất 2 câu đúng nghĩa, diễn đạt tự nhiên có sử dụng kiến thức bài "${title}".`,
-              `Ghi nhớ quy tắc và chuẩn bị bài học tiếp theo.`
+            gvAids: `${equip ? equip + '; ' : ''}Video (KĐ); Phiếu học tập nhóm`,
+            hsAids: `SGK, vở bài tập, bảng con`,
+            rows: [
+              [`<strong>1. Khởi động</strong><br/>- GV cho HS hát/vận động ngắn hoặc chơi trò chơi nhanh gắn với kiến thức bài "${title}".<br/>- Đặt câu hỏi dẫn dắt:<br/>+ Trong ngữ liệu vừa nghe có điểm gì nổi bật?<br/>- Nhận xét, dẫn dắt vào bài mới.`, `- Tham gia vận động.<br/>+ HS trả lời câu hỏi gợi mở.<br/>- Lắng nghe.`],
+              [`<strong>2. Luyện tập, thực hành</strong><br/>- Gọi 1 HS đọc yêu cầu bài tập 1.<br/>- Yêu cầu cả lớp làm việc nhóm 4 vào phiếu học tập.<br/>- Gọi đại diện các nhóm trình bày.<br/>- Gọi các nhóm khác nhận xét, bổ sung.<br/>- Nhận xét, kết luận và tuyên dương.`, `<strong>Bài 1:</strong><br/>- 1 HS đọc yêu cầu bài 1.<br/>- Cả lớp làm việc nhóm 4, xác định yêu cầu.<br/>- Đại diện các nhóm trình bày đáp án:<br/>+ Đoạn a / Ý a: Chỉ đúng từ ngữ/biện pháp/kiểu câu theo yêu cầu bài "${title}" và nêu rõ tác dụng.<br/>+ Đoạn b / Ý b: Phân tích chính xác đặc điểm và ý nghĩa biểu đạt.<br/>- Các nhóm khác nhận xét, bổ sung.`],
+              [`- Gọi 1 HS đọc yêu cầu bài tập 2.<br/>- Yêu cầu HS xác định đề và thực hiện theo nhóm đôi.<br/>- Gọi đại diện các nhóm trình bày.<br/>- Gọi các nhóm khác nhận xét, bổ sung.<br/>- Nhận xét, kết luận và tuyên dương.`, `<strong>Bài 2:</strong><br/>- 1 HS đọc yêu cầu bài 2.<br/>- HS thực hiện theo nhóm đôi.<br/>- Đại diện các nhóm trình bày (*):<br/>+ Nêu chính xác đơn vị kiến thức được sử dụng và giải thích tác dụng nhấn mạnh/biểu đạt trong ngữ cảnh.<br/>- Các nhóm khác nhận xét, bổ sung; lắng nghe rút kinh nghiệm.`],
+              [`- GV gọi HS đọc yêu cầu bài tập 3.<br/>- Hướng dẫn cách làm và cho HS tự làm bài vào vở.<br/>- GV đi quan sát và giúp đỡ HS gặp khó khăn.<br/>- Gọi một số HS đọc bài làm trước lớp, nhận xét và tuyên dương.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `<strong>Bài 3:</strong><br/>- 1 HS đọc yêu cầu bài.<br/>- HS làm bài vào vở (viết câu/đoạn văn 3–5 câu có sử dụng đúng kiến thức bài "${title}", diễn đạt mạch lạc, giàu cảm xúc) (***).<br/>- 2–3 HS đọc bài trước lớp.<br/>- Lắng nghe.`],
+              [`<strong>3. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- Tổ chức trò chơi "Ai nhanh hơn" với các câu hỏi củng cố nhanh kiến thức bài học.<br/>- Nhận xét tiết dạy. Dặn dò bài về nhà.`, `- HS tham gia trò chơi vận dụng theo nhóm.<br/>- Lắng nghe, rút kinh nghiệm.`]
             ]
           };
         }
 
+        // Tiếng Việt: Đọc (chuẩn theo mẫu Tranh làng Hồ / Tập hát quan họ)
         return {
-          comp: [
-            `Đọc đúng từ ngữ, câu, đoạn và toàn bộ bài "${title}"${ch}; biết ngắt nghỉ hơi hợp lí ở các dấu câu và cụm từ dài, bước đầu đọc diễn cảm thể hiện giọng điệu nhân vật/cảm xúc của bài.`,
-            `Hiểu được nghĩa của các từ ngữ khó và nắm vững nội dung chính, ý nghĩa giáo dục của bài "${title}" thông qua việc trả lời hệ thống câu hỏi tìm hiểu bài.`,
-            `Biết chia sẻ cảm nhận cá nhân, liên hệ bài học với thực tế cuộc sống một cách tự nhiên, lễ phép.`
+          yccd: [
+            `Đọc thành tiếng: Đọc đúng toàn bộ văn bản "${title}"${ch} với ngữ điệu phù hợp, biết ngắt nghỉ hơi hợp lí. Đọc hiểu: Nhận biết cấu trúc, các thông tin chính, hiểu nội dung và ý nghĩa của bài đọc, biết phân chia bố cục văn bản.`,
+            `Phát triển năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực giao tiếp và hợp tác.`,
+            `Phẩm chất yêu nước, phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm.`
           ],
-          teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Tranh minh họa chủ điểm bài "${title}", bảng phụ ghi sẵn các câu dài cần luyện ngắt nghỉ và hệ thống từ khó, thẻ câu hỏi thảo luận nhóm.`,
-          warmupGV: [
-            `Cho HS quan sát tranh minh họa trong SGK bài "${title}" và hỏi gợi mở: <em>"Bức tranh vẽ cảnh gì / những ai? Em đoán bài đọc hôm nay sẽ nói về điều gì?"</em>`,
-            ...(integPhase === 'explore' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Nhận xét, dẫn dắt vào bài mới và ghi tên bài "${title}" lên bảng.`
-          ],
-          warmupHS: [
-            `Quan sát tranh và trả lời.<br/><em>Dự kiến câu trả lời của HS:</em> Nêu được nhân vật, khung cảnh trong tranh minh họa và dự đoán nội dung liên quan đến chủ đề "${title}".`,
-            `Nhắc lại tên bài và mở SGK.`
-          ],
-          explore1GV: [
-            `<strong>Hoạt động 2.1. Luyện đọc thành tiếng:</strong>`,
-            `GV đọc mẫu toàn bài diễn cảm, rõ ràng.`,
-            `Hướng dẫn HS chia đoạn; tổ chức đọc nối tiếp đoạn kết hợp luyện đọc từ khó phát âm.`,
-            `Treo bảng phụ hướng dẫn ngắt nghỉ câu dài, giải nghĩa từ khó và cho luyện đọc theo cặp.`
-          ],
-          explore1HS: [
-            `Lắng nghe GV đọc mẫu, đọc thầm và đánh dấu chỗ ngắt nghỉ.`,
-            `<em>Kết quả thực hiện dự kiến của HS:</em> Chia đúng số đoạn của bài; đọc trôi chảy các từ khó phát âm; ngắt nghỉ đúng nhịp ở câu dài trên bảng phụ và nêu được nghĩa các từ ngữ chú giải trong SGK.`,
-            `Luyện đọc theo nhóm đôi và sửa lỗi cho bạn.`
-          ],
-          explore2GV: [
-            `<strong>Hoạt động 2.2. Tìm hiểu nội dung bài:</strong>`,
-            `Tổ chức nhóm 4 theo phương pháp ${method}, đọc thầm từng đoạn và trả lời các câu hỏi tìm hiểu bài trong SGK.`,
-            `Mời đại diện các nhóm báo cáo; đặt câu hỏi khái quát: <em>"Qua bài '${title}', tác giả muốn nhắn gửi điều gì?"</em>`,
-            `Chốt nội dung chính của bài lên bảng.`
-          ],
-          explore2HS: [
-            `Thảo luận nhóm 4 và cử đại diện trả lời từng câu hỏi SGK.`,
-            `<em>Đáp án dự kiến của HS (Tìm hiểu bài):</em><br/>+ Câu hỏi nhận biết chi tiết (Câu 1–2): Tìm và nêu đúng chi tiết, sự việc, lời nói/hành động của nhân vật trong từng đoạn.<br/>+ Câu hỏi suy luận, hiểu ý nghĩa (Câu 3–4): Giải thích được nguyên nhân, tình cảm của nhân vật và nêu bật chủ đề bài "${title}".<br/>+ <strong>Nội dung chính:</strong> Nêu được bài học, thông điệp nhân văn mà bài đọc "${title}" gửi gắm.`
-          ],
-          practiceGV: [
-            `<strong>Luyện đọc lại / Đọc diễn cảm:</strong> Hướng dẫn giọng đọc phù hợp cho đoạn tiêu biểu (nhấn giọng từ gợi tả, thể hiện cảm xúc nhân vật).`,
-            `Tổ chức luyện đọc diễn cảm nhóm đôi và thi đọc trước lớp; nhận xét theo Thông tư 27, hỗ trợ HS đọc chậm.`,
-            ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          practiceHS: [
-            `Luyện đọc diễn cảm theo cặp; 2–3 HS thi đọc trước lớp.`,
-            `<em>Yêu cầu đạt được của HS:</em> Đọc đúng tốc độ, ngắt nghỉ hợp lí, biết nhấn giọng ở từ khóa biểu cảm; bạn dưới lớp nhận xét được ưu điểm và chỗ cần điều chỉnh của bạn.`
-          ],
-          applyGV: [
-            `Đặt câu hỏi liên hệ: <em>"Qua bài '${title}', em rút ra bài học gì cho bản thân trong học tập và ứng xử hằng ngày?"</em>`,
-            ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Nhận xét tiết học và dặn dò luyện đọc lại bài cho người thân nghe, chuẩn bị bài sau.`
-          ],
-          applyHS: [
-            `<em>Dự kiến câu trả lời của HS:</em> Nêu được 1–2 việc làm cụ thể gắn với thông điệp của bài "${title}" để thực hiện ở trường và ở nhà.`,
-            `Ghi nhớ dặn dò của GV.`
+          gvAids: `${equip ? equip + '; ' : ''}Video (KĐ); Tranh minh họa SGK`,
+          hsAids: `SGK ${subject} ${grade} (${book})`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- Cho HS vận động theo nhạc hoặc quan sát tranh minh họa SGK nói vài điều em biết về chủ điểm bài "${title}".${integPhase === 'explore' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}<br/>- Nhận xét, tuyên dương và dẫn dắt vào bài mới.`, `- Tham gia vận động / quan sát tranh.<br/>- 1–2 HS chia sẻ hiểu biết ban đầu.<br/>- Lắng nghe.`],
+            [`<strong>2. Khám phá</strong><br/><strong>* Đọc văn bản</strong><br/>- GV đọc mẫu toàn bài diễn cảm.<br/>- Gọi 1 HS đọc toàn bài.<br/>- Gọi HS chia đoạn bài đọc.<br/>- Gọi HS đọc nối tiếp đoạn lần 1 kết hợp sửa lỗi phát âm từ khó và hướng dẫn ngắt nghỉ câu dài (dấu /, //).<br/>- Cho HS đọc nối tiếp đoạn lần 2 kết hợp giải nghĩa từ chú giải.<br/>- Cho HS luyện đọc theo nhóm đôi; gọi đại diện nhóm đọc.`, `- HS lắng nghe cách đọc.<br/>- 1 HS đọc toàn bài.<br/>+ Chia đoạn (Đoạn 1: Từ đầu đến...; Đoạn 2: Tiếp theo đến...; Đoạn 3: Phần còn lại).<br/>- HS đọc nối tiếp đoạn lần 1, luyện đọc từ khó, câu dài.<br/>- HS đọc nối tiếp đoạn lần 2, đọc phần chú giải.<br/>- Luyện đọc trong nhóm; đại diện thực hiện, các bạn theo dõi nhận xét.`],
+            [`<strong>* Trả lời câu hỏi (Tìm hiểu bài)</strong><br/>- Gọi HS đọc và trả lời lần lượt các câu hỏi trong SGK theo nhóm đôi/nhóm bàn:<br/>+ Câu 1: (Câu hỏi nhận biết chi tiết mở đầu bài "${title}").<br/>+ Câu 2: (Câu hỏi tìm chi tiết miêu tả/diễn biến chính).<br/>+ Câu 3: (Câu hỏi phân tích đặc điểm/nghệ thuật hoặc hành động nhân vật).<br/>+ Câu 4: (Câu hỏi nêu suy nghĩ, ý nghĩa hoặc cảm nhận của em).<br/>- GV nhận xét, tuyên dương.<br/>- GV mời HS tự rút ra nội dung bài học.<br/>- GV nhận xét và chốt nội dung bài.`, `- Đọc câu hỏi, suy nghĩ và trả lời lần lượt:<br/>+ Câu 1: Tìm và nêu đúng thông tin, nhân vật, bối cảnh được nhắc tới trong đoạn đầu (*).<br/>+ Câu 2: Nêu đầy đủ các chi tiết miêu tả/sự việc nổi bật trong bài.<br/>+ Câu 3: Giải thích rõ nét đặc sắc, nguyên nhân hoặc tình cảm của nhân vật (*).<br/>+ Câu 4: Nêu được ý nghĩa bài học và cảm nhận chân thành của bản thân.<br/>- 2–3 HS tự rút ra nội dung bài học.<br/><strong>Nội dung bài:</strong> Bài đọc "${title}" làm nổi bật vẻ đẹp, giá trị nhân văn của chủ điểm và nhắn nhủ mọi người biết trân trọng, giữ gìn, phát huy trong cuộc sống (***).`],
+            [`<strong>3. Luyện tập, thực hành</strong><br/><strong>* Luyện đọc diễn cảm</strong><br/>- Hướng dẫn HS cách đọc diễn cảm (nhấn giọng từ gợi tả, thể hiện cảm xúc nhân vật).<br/>- Cho HS luyện đọc diễn cảm theo cặp, gọi HS đọc nối tiếp trước lớp.<br/>- Nhận xét, tuyên dương.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- Lắng nghe hướng dẫn cách đọc.<br/>- Luyện đọc diễn cảm theo nhóm đôi.<br/>- Đọc nối tiếp theo đoạn trước lớp.<br/>- Lắng nghe, rút kinh nghiệm.`],
+            [`<strong>4. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}+ Nêu cảm xúc, suy nghĩ của em sau khi học bài "${title}".<br/>- Nhận xét, tuyên dương. Nhận xét tiết dạy.<br/>- Dặn dò bài về nhà.`, `- HS suy nghĩ cá nhân và chia sẻ cảm xúc.<br/><strong>VD:</strong><br/>+ Học xong bài "${title}", em thấy rất thú vị vì hiểu thêm nhiều điều bổ ích.<br/>+ Em sẽ chia sẻ câu chuyện/bài học này với người thân.<br/>- HS lắng nghe, rút kinh nghiệm.`]
           ]
         };
       }
 
+      // 2. TOÁN & TOÁN TĂNG CƯỜNG (chuẩn theo mẫu Bài 29, 30 trong PDF: Bài 1/2/3/4 ở cột HS kèm Bài giải, Đáp số, (*)/(**)/(***))
       if (s.includes('toán')) {
         const isLuyenTap = t.includes('luyện tập') || t.includes('ôn tập') || lessonType.toLowerCase().includes('luyện tập');
         return {
-          comp: [
+          yccd: [
             isLuyenTap
-              ? `Củng cố vững chắc kiến thức, quy tắc và kỹ năng tính toán/giải toán trọng tâm của bài "${title}"${ch}.`
-              : `Hình thành và nắm vững kiến thức, quy tắc/công thức cốt lõi của bài "${title}"${ch}; biết cách thực hiện đúng quy trình tính toán/biểu diễn.`,
-            `Vận dụng thành thạo kiến thức để giải quyết các bài tập từ cơ bản đến nâng cao và giải bài toán có lời văn gắn với thực tế.`,
-            `Phát triển năng lực tư duy và lập luận toán học, giao tiếp toán học (biết giải thích cách làm mạch lạc trước lớp).`
+              ? `Củng cố vững chắc kiến thức, quy tắc và thực hiện thành thạo các dạng bài tập trong bài "${title}"${ch}. Vận dụng giải được bài toán có lời văn gắn với thực tế.`
+              : `Hình thành và nắm vững quy tắc/công thức trọng tâm của bài "${title}"${ch}; thực hiện đúng các bài tập tính toán và vận dụng giải quyết tình huống thực tế.`,
+            `Phát triển năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực lập luận, tư duy toán học và giao tiếp toán học.`,
+            `Có ý thức giúp đỡ lẫn nhau trong hoạt động nhóm; tự giác học tập, làm tốt các bài tập, giữ trật tự và lắng nghe nghiêm túc.`
           ],
-          teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Bảng phụ ghi tình huống khám phá và quy tắc trọng tâm, bộ thẻ số/hình trực quan, phiếu học tập phân hóa 3 mức độ.`,
-          warmupGV: [
-            `Tổ chức trò chơi "Truyền điện tính nhanh" trên bảng con với 3 phép tính/câu hỏi ôn lại kiến thức nền dẫn sang bài "${title}".`,
-            `Nhận xét, nêu tình huống có vấn đề giới thiệu bài mới "${title}" và ghi tên bài lên bảng.`
-          ],
-          warmupHS: [
-            `HS tính nhẩm, viết kết quả vào bảng con và giơ lên.<br/><em>Đáp án dự kiến của HS:</em> Thực hiện chính xác cả 3 phép tính/câu hỏi ôn tập và nhắc lại đúng quy tắc cũ liên quan.`,
-            `Nhận ra vấn đề mới cần giải quyết và nhắc lại tên bài "${title}".`
-          ],
-          explore1GV: [
-            `<strong>Hoạt động 2.1. Tiếp cận tình huống và thao tác khám phá:</strong>`,
-            `Nêu tình huống mở đầu trong SGK bài "${title}" (viết tóm tắt lên bảng).`,
-            `Yêu cầu HS thảo luận nhóm đôi theo phương pháp ${method}, thao tác trên đồ dùng/giấy nháp để tìm cách giải.`,
-            ...(integPhase === 'explore' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          explore1HS: [
-            `Đọc kỹ tình huống SGK, thảo luận nhóm đôi để lập phép tính/cách giải.`,
-            `<em>Bài làm dự kiến của HS (Tình huống khám phá):</em><br/>+ Xác định đúng dữ kiện đã cho và yêu cầu bài toán.<br/>+ Thực hiện thao tác tách/ghép hoặc đặt tính đúng quy trình để tìm ra kết quả tình huống mở đầu trong SGK.`
-          ],
-          explore2GV: [
-            `<strong>Hoạt động 2.2. Rút ra quy tắc / Chuẩn hóa kiến thức:</strong>`,
-            `Mời 2 nhóm trình bày trên bảng và giải thích từng bước thực hiện.`,
-            `Dẫn dắt HS rút ra quy tắc/công thức tổng quát của bài "${title}"; ghi khung kiến thức lên bảng và cho làm 1 ví dụ kiểm chứng trên bảng con.`
-          ],
-          explore2HS: [
-            `Đại diện nhóm trình bày, cả lớp nhận xét đối chiếu.`,
-            `<em>Dự kiến câu trả lời & Ví dụ kiểm chứng của HS:</em><br/>+ Phát biểu chính xác quy tắc/công thức trọng tâm bài "${title}" (cá nhân và đồng thanh).<br/>+ Thực hiện đúng ví dụ kiểm chứng trên bảng con theo từng bước đã rút ra.`
-          ],
-          practiceGV: [
-            `<strong>Bài tập 1 (Mức 1 — Nhận biết, làm bảng con):</strong> Gọi HS đọc yêu cầu; tổ chức cả lớp làm nhanh vào bảng con để kiểm tra ngay việc nắm quy tắc. GV sửa lỗi phổ biến (đặt tính, dấu phẩy, đơn vị đo...).`,
-            `<strong>Bài tập 2 (Mức 2 — Thực hành vào vở):</strong> Giao HS làm bài cá nhân vào vở ô li, gọi 2 HS lên bảng trình bày. GV hỗ trợ HS chậm từng bước.`,
-            `<strong>Bài tập 3 (Mức 3 — Giải toán có lời văn / Vận dụng):</strong> Thảo luận nhóm 4 phân tích đề, lập tóm tắt và giải vào phiếu nhóm; giao câu hỏi mở rộng cho HS hoàn thành tốt.`,
-            ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          practiceHS: [
-            `<em>Bài giải / Đáp án dự kiến của HS:</em><br/>+ <strong>Bài tập 1 (Bảng con):</strong> Đặt tính thẳng hàng/áp dụng đúng quy tắc bài "${title}", tính đúng kết quả từng ý (a, b, c) và ghi đúng đơn vị (nếu có).<br/>+ <strong>Bài tập 2 (Vở ô li):</strong> Thực hiện đầy đủ các bước tính toán trung gian rõ ràng, viết chữ số sạch đẹp; 2 HS lên bảng trình bày và giải thích cách làm.<br/>+ <strong>Bài tập 3 (Bài toán có lời văn):</strong><br/>&nbsp;&nbsp;• <em>Tóm tắt:</em> Ghi ngắn gọn dữ kiện đã cho và câu hỏi bài toán.<br/>&nbsp;&nbsp;• <em>Bài giải:</em> Viết câu lời giải phù hợp → Phép tính chính xác kèm đơn vị trong ngoặc → Ghi <strong>Đáp số</strong> đầy đủ và thử lại kết quả.`,
-            `Đối chiếu bài trên bảng, tự kiểm tra chéo với bạn và sửa lỗi (nếu có).`
-          ],
-          applyGV: [
-            `Nêu bài toán thực tế gần gũi (đo đạc vật dụng lớp học, tính toán chi tiêu/diện tích thực tế) yêu cầu HS nhẩm nhanh và nêu cách vận dụng bài "${title}".`,
-            ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Hệ thống quy tắc trọng tâm, nhận xét tiết học theo Thông tư 27 và dặn dò về nhà.`
-          ],
-          applyHS: [
-            `<em>Đáp án vận dụng dự kiến của HS:</em> Nêu được phép tính và kết quả nhanh cho tình huống thực tế của GV; giải thích cách tính thuận tiện nhất.`,
-            `Nhắc lại quy tắc cốt lõi và ghi nhớ nhiệm vụ ôn tập.`
+          gvAids: `${equip ? equip + '; ' : ''}Video/Slide (KĐ); Bảng phụ (BT2/BT3)`,
+          hsAids: `SGK, vở ô li, bảng con`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- Tổ chức cho HS vận động theo nhạc hoặc trò chơi "Ai nhanh hơn" (Slide/Bảng con):<br/>+ Câu 1: Thực hiện phép tính/ôn kiến thức cũ liên quan bài "${title}".<br/>+ Câu 2: Nhắc lại quy tắc/công thức đã học.<br/>- GV nhận xét, tuyên dương và dẫn dắt vào bài mới.`, `- Tham gia vận động / chơi trò chơi (Bảng con).<br/>+ Câu 1: HS viết nhanh phép tính và đáp án đúng lên bảng con.<br/>+ Câu 2: HS phát biểu đúng quy tắc/công thức đã học.<br/>- Lắng nghe.`],
+            ...(!isLuyenTap ? [[
+              `<strong>2. Hình thành kiến thức mới (Khám phá)</strong><br/>- GV nêu tình huống mở đầu trong SGK bài "${title}".<br/>- Yêu cầu HS thảo luận nhóm đôi, phân tích dữ kiện và tìm cách giải.<br/>- Mời đại diện 2 nhóm trình bày trên bảng; mời nhóm khác nhận xét.<br/>- GV nhận xét, chuẩn hóa và chốt quy tắc/công thức trọng tâm.`,
+              `- HS đọc tình huống, thảo luận nhóm đôi.<br/>- Đại diện nhóm trình bày cách làm và kết quả tình huống SGK (*).<br/>- Nhóm khác nhận xét, bổ sung.<br/>- 2–3 HS nhắc lại quy tắc/công thức trọng tâm của bài "${title}".`
+            ]] : []),
+            [`<strong>${isLuyenTap ? '2. Luyện tập – Thực hành' : '3. Luyện tập – Thực hành'}</strong><br/>- Gọi HS đọc yêu cầu bài 1.<br/>- Yêu cầu HS nhắc lại quy tắc liên quan và làm bài cá nhân vào bảng con/vở.<br/>- Mời HS chia sẻ bài làm trên bảng.<br/>- Đánh giá, nhận xét và tuyên dương.`, `<strong>Bài 1.</strong><br/>- 1 HS đọc yêu cầu bài, cả lớp theo dõi.<br/>- HS nhắc lại quy tắc và làm bài cá nhân.<br/>- Lên chia sẻ bài (**):<br/><strong>Bài giải / Đáp án:</strong><br/>+ Trình bày đúng quy trình tính toán từng ý a), b), c) theo yêu cầu SGK, ghi đúng đơn vị và đối chiếu kết quả.`],
+            [`- Gọi HS đọc yêu cầu bài 2.<br/>- Hướng dẫn cách làm và cho HS thảo luận nhóm đôi.<br/>- Mời đại diện các nhóm trình bày đáp án.<br/>- Gọi các nhóm khác nhận xét, bổ sung.<br/>- Nhận xét, tuyên dương.`, `<strong>Bài 2.</strong><br/>- 1 HS đọc yêu cầu bài.<br/>- Lớp làm việc nhóm đôi, thực hiện vào nháp/phiếu.<br/>- Đại diện các nhóm trình bày (***):<br/>+ Nêu rõ các bước tính trung gian / giải thích vì sao chọn đáp án đúng (Đ/S hoặc A, B, C, D).<br/>- Các nhóm khác nhận xét, bổ sung.`],
+            [`- Gọi HS đọc yêu cầu bài 3.<br/>- Phân tích bài toán:<br/>+ Bài toán cho biết gì?<br/>+ Bài toán hỏi gì?<br/>+ Muốn tìm kết quả ta làm như thế nào?<br/>- Cho HS làm việc nhóm 4 vào bảng nhóm; mời đại diện trình bày.<br/>- Nhận xét, tuyên dương.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `<strong>Bài 3.</strong><br/>- 1 HS đọc yêu cầu bài, cả lớp phân tích:<br/>+ Nêu đúng các dữ kiện đã cho.<br/>+ Nêu đúng câu hỏi bài toán.<br/>+ Nêu đúng trình tự các bước giải.<br/>- Thảo luận nhóm 4 và đại diện trình bày (***):<br/><div style="text-align:center;"><em>Bài giải</em></div>+ Bước 1: Viết lời giải trung gian và phép tính (kèm đơn vị).<br/>+ Bước 2: Viết lời giải chính và phép tính tìm kết quả.<br/>+ <em>Đáp số:</em> Ghi đầy đủ kết quả kèm đơn vị.<br/>- Các nhóm khác nhận xét, sửa sai (nếu có).`],
+            [`<strong>${isLuyenTap ? '3. Vận dụng' : '4. Vận dụng'}</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- Gọi HS đọc yêu cầu bài 4 / bài toán vận dụng thực tế.<br/>- Cho HS thảo luận nhóm đôi hoặc chơi "Vòng quay chiếc nón" tìm đáp án nhanh.<br/>- Nhận xét, tuyên dương. Nhận xét tiết học và dặn dò về nhà.`, `<strong>Bài 4 (Vận dụng).</strong><br/>- 1 HS đọc yêu cầu bài, cả lớp suy nghĩ làm nhóm đôi.<br/>- Đại diện trình bày cách giải và chốt:<br/><em>Đáp án đúng là:</em> Nêu chính xác kết quả và giải thích ngắn gọn.<br/>- HS lắng nghe, ghi nhớ dặn dò.`]
           ]
         };
       }
 
+      // 3. KHOA HỌC / TNXH (chuẩn theo mẫu Sự phát triển của cây con T2, T3 trong PDF)
       if (s.includes('khoa học') || s.includes('tự nhiên')) {
         return {
-          comp: [
-            `Nhận thức khoa học tự nhiên: trình bày được đặc điểm, vai trò hoặc cơ chế cốt lõi của hiện tượng/nội dung trong bài "${title}"${ch}.`,
-            `Tìm hiểu môi trường tự nhiên xung quanh: biết quan sát tranh ảnh/mẫu vật, đặt câu hỏi, dự đoán và thực hiện thí nghiệm/khảo sát đơn giản theo nhóm.`,
-            `Vận dụng kiến thức khoa học vào chăm sóc sức khỏe bản thân, đảm bảo an toàn và bảo vệ môi trường sống tại gia đình, địa phương.`
+          yccd: [
+            `Trình bày, phân tích được nội dung khoa học cốt lõi của bài "${title}"${ch}; nêu được ví dụ thực tế và biết vẽ sơ đồ/mô tả hiện tượng, quá trình liên quan.`,
+            `Tích cực, chủ động hoàn thành nhiệm vụ được giao, tự tin trình bày ý kiến thảo luận và hợp tác hiệu quả với bạn trong các hoạt động nhóm.`,
+            `Có tinh thần chăm chỉ rèn luyện, có ý thức trách nhiệm giữ gìn vệ sinh, bảo vệ sức khỏe và môi trường.`
           ],
-          teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Tranh ảnh minh họa hiện tượng bài "${title}", dụng cụ thí nghiệm trực quan an toàn (nếu có), bảng phụ và phiếu quan sát nhóm.`,
-          warmupGV: [
-            `Đặt câu hỏi tình huống gắn với đời sống hằng ngày tại địa phương liên quan đến "${title}" để kích thích trí tò mò khoa học.`,
-            ...(integPhase === 'explore' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Ghi nhận dự đoán ban đầu của HS lên góc bảng và giới thiệu bài mới: "${title}".`
-          ],
-          warmupHS: [
-            `Suy nghĩ và chia sẻ.<br/><em>Dự kiến câu trả lời của HS:</em> Nêu được hiện tượng thực tế từng gặp và đưa ra dự đoán ban đầu về nguyên nhân/vai trò liên quan đến "${title}".`,
-            `Lắng nghe, xác định mục tiêu khám phá.`
-          ],
-          explore1GV: [
-            `<strong>Hoạt động 2.1. Quan sát – Dự đoán – Khám phá theo nhóm:</strong>`,
-            `Chia nhóm 4 theo phương pháp ${method}; phát phiếu quan sát và hướng dẫn quan sát tranh/mẫu vật hoặc thực hành thí nghiệm nhỏ trong SGK.`,
-            `Nhắc quy tắc an toàn; quan sát, gợi mở giúp HS nhận ra dấu hiệu khoa học.`
-          ],
-          explore1HS: [
-            `Phân công nhóm trưởng, thư kí và tiến hành quan sát/thí nghiệm.`,
-            `<em>Kết quả ghi chép dự kiến trên phiếu nhóm:</em> Mô tả đúng hiện tượng quan sát được (sự biến đổi trạng thái, đặc điểm cấu tạo hoặc mối quan hệ giữa các yếu tố trong bài "${title}").`
-          ],
-          explore2GV: [
-            `<strong>Hoạt động 2.2. Báo cáo kết quả và rút ra kết luận khoa học:</strong>`,
-            `Mời đại diện 2–3 nhóm báo cáo kết quả và đối chiếu dự đoán ban đầu.`,
-            `GV chuẩn hóa thuật ngữ, chốt kết luận khoa học lên bảng và cho đọc mục "Em đã học được".`
-          ],
-          explore2HS: [
-            `Đại diện nhóm báo cáo, nhóm khác nhận xét bổ sung.`,
-            `<em>Kết luận dự kiến của HS:</em> Phát biểu đúng bản chất khoa học, đặc điểm/vai trò và biện pháp ứng dụng hoặc phòng tránh gắn với bài "${title}".`
-          ],
-          practiceGV: [
-            `<strong>Hoạt động 3.1 (Xử lí tình huống Đúng/Sai):</strong> Nêu 2–3 tình huống thực tiễn liên quan đến bài "${title}", yêu cầu HS dùng tín hiệu tay (tay phải: Đúng/Nên làm; tay trái: Sai/Không nên) và giải thích.`,
-            `<strong>Hoạt động 3.2 (Lập bảng / Sơ đồ phân loại):</strong> Yêu cầu HS hoàn thành bảng phân loại hoặc sơ đồ tóm tắt vào vở rồi chia sẻ nhóm đôi.`,
-            ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          practiceHS: [
-            `<em>Đáp án dự kiến của HS:</em><br/>+ <strong>Hoạt động 3.1:</strong> Giơ đúng tín hiệu tay cho từng tình huống và giải thích dựa trên kiến thức khoa học vừa học (nêu rõ vì sao nên làm / không nên làm).<br/>+ <strong>Hoạt động 3.2:</strong> Phân loại đúng các đối tượng/hiện tượng vào đúng cột trong bảng hoặc hoàn chỉnh sơ đồ nhánh ngắn gọn, chính xác.`
-          ],
-          applyGV: [
-            `Yêu cầu mỗi HS nêu 1 việc làm cụ thể ở nhà hoặc ở trường để áp dụng kiến thức bài "${title}" vào chăm sóc sức khỏe/bảo vệ môi trường.`,
-            ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Nhận xét, tuyên dương và dặn dò chuẩn bị đồ dùng tiết sau.`
-          ],
-          applyHS: [
-            `<em>Dự kiến câu trả lời của HS:</em> Nêu được hành động cụ thể, thiết thực hằng ngày (ví dụ: giữ vệ sinh, tiết kiệm tài nguyên, đảm bảo an toàn khi sử dụng...).`,
-            `Ghi nhớ dặn dò và thu dọn đồ dùng gọn gàng.`
+          gvAids: `${equip ? equip + '; ' : ''}Video/Slide (KĐ); Tranh hình SGK, phiếu quan sát nhóm`,
+          hsAids: `SGK, vở ghi, bảng con`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- GV cho HS nghe bài hát hoặc chơi trò chơi "Ai đúng" (Bảng con) với 2–3 câu hỏi trắc nghiệm ôn kiến thức liên quan bài "${title}".<br/>- GV nhận xét, tuyên dương và dẫn dắt vào bài mới.`, `- HS nghe bài hát / tham gia chơi trò chơi (Bảng con).<br/>+ Câu 1: Chọn đúng đáp án và giải thích ngắn.<br/>+ Câu 2: Chọn đúng đáp án.<br/>- HS lắng nghe.`],
+            [`<strong>2. Khám phá</strong><br/><strong>a. Tìm hiểu kiến thức trọng tâm 1</strong><br/>- Yêu cầu HS quan sát hình trong SGK và thảo luận nhóm đôi trả lời câu hỏi:<br/>+ Hiện tượng/đặc điểm trong hình diễn ra như thế nào?<br/>+ Kể thêm một số ví dụ tương tự trong thực tế?<br/>- GV mời các nhóm báo cáo; mời nhóm khác nhận xét, bổ sung.<br/>- GV nhận xét, tuyên dương và kết luận.`, `- HS quan sát hình SGK và thảo luận nhóm đôi.<br/>+ Nêu chính xác đặc điểm/quá trình quan sát được từ hình SGK.<br/>+ Kể thêm được 2–3 ví dụ gần gũi trong tự nhiên và đời sống.<br/>- Các nhóm báo cáo, nhận xét, bổ sung.<br/>- Lắng nghe và ghi nhớ kết luận.`],
+            [`<strong>b. Thảo luận nhóm 4 và lập sơ đồ</strong><br/>- GV gọi HS đọc mục "Em có biết?" (nếu có).<br/>- Yêu cầu HS quan sát hình tiếp theo, thảo luận nhóm 4:<br/>+ Nêu các giai đoạn/yếu tố chính của bài "${title}"?<br/>+ Vẽ sơ đồ thể hiện mối quan hệ/các giai đoạn?<br/>- Mời các nhóm báo cáo, nhận xét.<br/>- GV nhận xét, tuyên dương và chốt: <strong><em>Kiến thức khoa học cốt lõi của bài "${title}".</em></strong>`, `- 1–2 HS đọc.<br/>- HS quan sát hình và thảo luận nhóm 4.<br/>+ Trình bày rõ từng giai đoạn/đặc điểm chính.<br/>+ Vẽ sơ đồ mũi tên (Giai đoạn 1 → Giai đoạn 2 → Giai đoạn 3).<br/>- Các nhóm báo cáo, nhận xét, bổ sung.<br/>- Lắng nghe.`],
+            [`<strong>3. Luyện tập, thực hành</strong><br/>- GV yêu cầu HS quan sát hình bài tập thực hành SGK, làm việc cá nhân/nhóm tổ:<br/>+ Xử lí câu hỏi/mô tả đặc điểm ở từng giai đoạn.<br/>- Gọi HS trả lời; gọi HS khác nhận xét, bổ sung.<br/>- GV nhận xét, tuyên dương; gọi 3–4 HS đọc mục "Em đã học".${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- HS hoạt động cá nhân/nhóm thực hành.<br/>+ Trả lời đúng các câu hỏi thực hành SGK và mô tả rõ đặc điểm từng bước/giai đoạn.<br/>- HS khác nhận xét, bổ sung.<br/>- 3–4 HS đọc mục "Em đã học".`],
+            [`<strong>4. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV yêu cầu HS về nhà tìm hiểu thêm trong thực tế và thực hành áp dụng kiến thức bài "${title}".<br/>- Nhận xét sau tiết dạy, dặn dò về nhà.`, `- Học sinh lắng nghe yêu cầu và nêu việc sẽ thực hiện ở nhà.<br/>- Lắng nghe.`]
           ]
         };
       }
 
+      // 4. LỊCH SỬ VÀ ĐỊA LÍ (chuẩn theo mẫu Ôn tập T1, T2 trong PDF: Sơ đồ tư duy + Bảng hoàn thành ở cột HS)
       if (s.includes('lịch sử') || s.includes('địa lí')) {
         return {
-          comp: [
-            `Nhận thức khoa học lịch sử và địa lí: trình bày được các sự kiện, nhân vật, địa danh hoặc đặc điểm tự nhiên – dân cư – kinh tế tiêu biểu trong bài "${title}"${ch}.`,
-            `Tìm hiểu lịch sử và địa lí: biết khai thác thông tin từ lược đồ, bản đồ, tranh ảnh, câu chuyện lịch sử trong SGK để trả lời câu hỏi.`,
-            `Vận dụng kiến thức để bày tỏ lòng tự hào về truyền thống quê hương, đất nước và ý thức giữ gìn di sản, tài nguyên thiên nhiên.`
+          yccd: [
+            `Trình bày, củng cố được các kiến thức lịch sử – địa lí trọng tâm của bài "${title}"${ch} (vị trí, đặc điểm tự nhiên hoặc sự kiện, nhân vật, ý nghĩa lịch sử).`,
+            `Năng lực nhận thức và tìm hiểu lịch sử – địa lí; năng lực tự chủ tự học, giao tiếp hợp tác, giải quyết vấn đề và sáng tạo.`,
+            `Phẩm chất yêu nước, chăm chỉ, trách nhiệm: tự hào về truyền thống quê hương, đất nước và có ý thức giữ gìn di sản, bảo vệ môi trường.`
           ],
-          teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Bản đồ/lược đồ liên quan bài "${title}", tranh ảnh tư liệu lịch sử – địa lí, phiếu học tập nhóm, bảng phụ ghi mốc thời gian/từ khóa.`,
-          warmupGV: [
-            `Tổ chức trò chơi "Đoán địa danh / Nhân vật lịch sử" qua 2–3 dữ kiện gợi ý gắn với chủ đề "${title}".`,
-            ...(integPhase === 'explore' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Nhận xét, dẫn dắt vào bài mới "${title}" và ghi tên bài lên bảng.`
-          ],
-          warmupHS: [
-            `Lắng nghe dữ kiện gợi ý và trả lời.<br/><em>Đáp án dự kiến của HS:</em> Gọi đúng tên địa danh/nhân vật/sự kiện gợi mở và chia sẻ 1 thông tin đã biết.`,
-            `Mở SGK, nhắc lại tên bài học.`
-          ],
-          explore1GV: [
-            `<strong>Hoạt động 2.1. Khai thác lược đồ / tranh ảnh và tư liệu SGK:</strong>`,
-            `Treo bản đồ/lược đồ lên bảng; hướng dẫn HS xác định vị trí địa lí hoặc mốc thời gian chính của bài "${title}".`,
-            `Chia nhóm 4 theo phương pháp ${method}, giao phiếu câu hỏi khai thác kênh chữ và kênh hình trong SGK.`
-          ],
-          explore1HS: [
-            `Quan sát lược đồ, thảo luận nhóm 4 hoàn thành phiếu học tập.`,
-            `<em>Đáp án dự kiến trên phiếu nhóm:</em><br/>+ Chỉ đúng vị trí địa lí/phạm vi trên lược đồ (hoặc xác định đúng mốc thời gian, nhân vật chính).<br/>+ Nêu được 2–3 đặc điểm/diễn biến tiêu biểu rút ra từ tư liệu SGK bài "${title}".`
-          ],
-          explore2GV: [
-            `<strong>Hoạt động 2.2. Báo cáo, trình bày và chốt kiến thức:</strong>`,
-            `Mời đại diện 2 nhóm lên bảng chỉ trên lược đồ/tranh ảnh và báo cáo kết quả.`,
-            `GV bổ sung tư liệu sinh động và chốt kiến thức trọng tâm lên bảng.`
-          ],
-          explore2HS: [
-            `Đại diện nhóm chỉ bản đồ và trình bày; các nhóm khác nhận xét, bổ sung.`,
-            `<em>Nội dung chốt HS cần nắm:</em> Nhắc lại được mốc thời gian/đặc điểm nổi bật và ý nghĩa lịch sử – địa lí của bài "${title}".`
-          ],
-          practiceGV: [
-            `<strong>Bài tập 1 (Hệ thống hóa):</strong> Thảo luận nhóm đôi hoàn thành bảng tóm tắt/sơ đồ ý chính bài "${title}" vào vở.`,
-            `<strong>Bài tập 2 (Trò chơi "Nhà sử học/địa lí nhí"):</strong> Nêu 3–4 câu hỏi trắc nghiệm nhanh kiểm tra mức độ nắm bài.`,
-            ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          practiceHS: [
-            `<em>Đáp án dự kiến của HS:</em><br/>+ <strong>Bài tập 1:</strong> Hoàn thiện đầy đủ các ý chính (Thời gian/Vị trí – Đặc điểm/Diễn biến – Ý nghĩa) vào vở.<br/>+ <strong>Bài tập 2:</strong> Chọn đúng đáp án (A/B/C/D) cho cả 3–4 câu hỏi nhanh và giải thích ngắn gọn.`
-          ],
-          applyGV: [
-            `Gợi mở liên hệ địa phương Tuyên Quang và trách nhiệm của HS Tiểu học trong việc giữ gìn truyền thống, di tích, cảnh quan quê hương.`,
-            ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Nhận xét tiết học theo Thông tư 27 và dặn chuẩn bị bài sau.`
-          ],
-          applyHS: [
-            `<em>Dự kiến câu trả lời của HS:</em> Bày tỏ lòng tự hào và nêu được 1–2 việc làm cụ thể (giữ vệ sinh di tích, tìm hiểu lịch sử địa phương, chăm ngoan học giỏi).`,
-            `Lắng nghe dặn dò.`
+          gvAids: `${equip ? equip + '; ' : ''}Video/Nhạc (KĐ); Bản đồ/Lược đồ, bảng nhóm`,
+          hsAids: `SGK, vở ghi, bút`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- Cho HS vận động theo nhạc hoặc xem video ngắn về đất nước, con người Việt Nam.<br/>- Đặt câu hỏi gợi mở liên quan bài "${title}".<br/>- Nhận xét và dẫn dắt vào bài mới.`, `- HS vận động / quan sát video.<br/>- HS trả lời câu hỏi gợi mở.<br/>- Lắng nghe.`],
+            [`<strong>2. Khám phá / Luyện tập</strong><br/><strong>Hoạt động 1: Tìm hiểu nội dung chính và lập sơ đồ tư duy</strong><br/>- GV yêu cầu HS thảo luận nhóm 4/nhóm 6, khai thác kênh chữ, lược đồ SGK và chia sẻ theo sơ đồ.<br/>- GV mời đại diện các nhóm báo cáo kết quả.<br/>- Các nhóm nhận xét chia sẻ; GV nhận xét, tuyên dương.`, `- HS thảo luận và chia sẻ nội dung bài theo sơ đồ.<br/>- Đại diện các nhóm báo cáo kết quả:<br/>+ Vị trí / Mốc thời gian: Xác định chính xác theo lược đồ/tư liệu SGK.<br/>+ Đặc điểm / Diễn biến tiêu biểu: Nêu đầy đủ các ý chính bài "${title}".<br/>+ Ý nghĩa / Giá trị nổi bật.<br/>- Nhận xét, chia sẻ nhóm bạn và lắng nghe.`],
+            [`<strong>Hoạt động 2: Hoàn thành bảng tổng hợp kiến thức</strong><br/>- GV yêu cầu HS thảo luận nhóm 4 hoàn thành bảng vào phiếu học tập/vở.<br/>- GV giúp đỡ các nhóm còn chậm.<br/>- Mời đại diện các nhóm chia sẻ; GV nhận xét, chốt kết quả.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- HS thảo luận nhóm 4 và hoàn thành bảng:<br/><table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12pt;margin:4px 0;"><tr><th style="border:1px solid #000;padding:3px;">STT</th><th style="border:1px solid #000;padding:3px;">Nội dung / Sự kiện</th><th style="border:1px solid #000;padding:3px;">Đặc điểm / Ý nghĩa</th></tr><tr><td style="border:1px solid #000;padding:3px;text-align:center;">1</td><td style="border:1px solid #000;padding:3px;">Ý trọng tâm 1</td><td style="border:1px solid #000;padding:3px;">Trình bày đúng theo SGK</td></tr><tr><td style="border:1px solid #000;padding:3px;text-align:center;">2</td><td style="border:1px solid #000;padding:3px;">Ý trọng tâm 2</td><td style="border:1px solid #000;padding:3px;">Trình bày đúng theo SGK</td></tr></table>- Đại diện nhóm chia sẻ; lớp lắng nghe.`],
+            [`<strong>3. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV mời HS chia sẻ, xác định trên bản đồ vị trí địa phương Tuyên Quang hoặc liên hệ trách nhiệm của bản thân.<br/>- GV nhận xét, tuyên dương. Nhận xét sau tiết dạy và dặn dò về nhà.`, `- HS lên xác định trên bản đồ / chia sẻ cảm nghĩ tự hào về quê hương, đất nước.<br/>- HS lắng nghe, rút kinh nghiệm.`]
           ]
         };
       }
 
-      if (s.includes('tiếng anh')) {
+      // 5. ĐẠO ĐỨC / CÔNG NGHỆ / TIN HỌC / HĐTN / TIẾNG ANH / CÁC MÔN KHÁC
+      if (s.includes('đạo đức')) {
         return {
-          comp: [
-            `Nghe, hiểu và phát âm đúng các từ vựng, mẫu câu giao tiếp trọng tâm trong bài "${title}"${ch}.`,
-            `Thực hành hỏi – đáp tự tin theo cặp/nhóm về chủ đề bài học bằng tiếng Anh với ngữ điệu tự nhiên.`,
-            `Mạnh dạn, hào hứng tham gia các hoạt động giao tiếp và trò chơi ngôn ngữ trong lớp.`
+          yccd: [
+            `Nhận biết được chuẩn mực hành vi, ý nghĩa và cách thực hiện trong bài "${title}"${ch}; lựa chọn được cách ứng xử phù hợp trong các tình huống thực tế.`,
+            `Biết thảo luận, trình bày, nhận xét, đóng vai và chia sẻ ý kiến với bạn trong các hoạt động học tập.`,
+            `Phẩm chất nhân ái, trung thực, chăm chỉ, trách nhiệm; mạnh dạn thực hiện việc đúng, việc tốt trong cuộc sống.`
           ],
-          teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Tranh ảnh/thẻ từ vựng (Flashcards) chủ đề "${title}", bảng phụ ghi mẫu câu trọng tâm, phiếu thực hành nhóm đôi.`,
-          warmupGV: [
-            `Tổ chức trò chơi "Slap the board" hoặc hát bài tiếng Anh ngắn ôn từ vựng bài cũ.`,
-            `Giới thiệu chủ đề bài mới "${title}" qua tranh minh họa SGK.`
-          ],
-          warmupHS: [
-            `Tham gia trò chơi/hát sôi nổi.<br/><em>Đáp án dự kiến của HS:</em> Đọc đúng các từ vựng cũ khi GV giơ thẻ tranh và đoán đúng chủ đề bài "${title}".`
-          ],
-          explore1GV: [
-            `<strong>Hoạt động 2.1. Look, listen and repeat:</strong>`,
-            `Dùng thẻ từ giới thiệu từ vựng và mẫu câu mới; đọc mẫu chuẩn 2–3 lần.`,
-            `Cho HS luyện đọc đồng thanh, theo dãy và cá nhân; sửa phát âm.`
-          ],
-          explore1HS: [
-            `Lắng nghe, lặp lại đúng trọng âm và ngữ điệu.<br/><em>Kết quả đạt được của HS:</em> Đọc đúng toàn bộ từ vựng mới và mẫu câu chính của bài "${title}"; ghi chép vào vở.`
-          ],
-          explore2GV: [
-            `<strong>Hoạt động 2.2. Listen, point and say:</strong>`,
-            `Làm mẫu 1 cặp hỏi – đáp; tổ chức thực hành theo cặp thay thế từ vựng trên thẻ tranh.`
-          ],
-          explore2HS: [
-            `Thực hành hỏi – đáp luân phiên theo cặp.<br/><em>Đoạn hội thoại mẫu dự kiến của HS:</em> Hỏi và trả lời trôi chảy theo đúng cấu trúc ngữ pháp của bài "${title}" với đầy đủ các bức tranh a, b, c, d trong SGK.`
-          ],
-          practiceGV: [
-            `<strong>Hoạt động 3.1 (Let's talk):</strong> Tổ chức trò chơi "Phỏng vấn bạn cùng bàn" vận dụng mẫu câu giao tiếp tự do.`,
-            `<strong>Hoạt động 3.2 (Bài tập SGK):</strong> Hướng dẫn làm bài tập nghe/đọc/viết ngắn trong SGK và chữa bài trên bảng.`,
-            ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-          ],
-          practiceHS: [
-            `<em>Đáp án dự kiến của HS:</em><br/>+ <strong>Let's talk:</strong> Tự đặt câu hỏi và trả lời đúng thông tin thật của bạn cùng bàn bằng tiếng Anh.<br/>+ <strong>Bài tập SGK:</strong> Điền/khoanh/nối chính xác các đáp án trong SGK và đọc lại câu hoàn chỉnh khi GV chữa bài.`
-          ],
-          applyGV: [
-            `Khuyến khích HS dùng mẫu câu vừa học giao tiếp với bạn bè, người thân ở nhà.`,
-            ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-            `Tổng kết từ vựng – mẫu câu chính và dặn chuẩn bị bài sau.`
-          ],
-          applyHS: [
-            `Nhắc lại đồng thanh các từ vựng và mẫu câu trọng tâm của bài "${title}"; ghi nhớ nhiệm vụ ôn tập.`
+          gvAids: `${equip ? equip + '; ' : ''}Tranh tình huống SGK, thẻ bày tỏ thái độ, phiếu học tập`,
+          hsAids: `SGK, vở bài tập Đạo đức`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- GV kể câu chuyện ngắn hoặc nêu tình huống gần gũi gắn với bài "${title}" và hỏi: <em>"Câu chuyện cho chúng ta bài học gì?"</em><br/>- GV tổng kết, dẫn dắt vào bài mới.`, `- HS nghe kể chuyện và trả lời:<br/>+ Câu chuyện giúp em hiểu ý nghĩa và sự cần thiết của hành vi đúng trong bài "${title}".`],
+            [`<strong>2. Khám phá / Luyện tập: Xử lí tình huống</strong><br/>- GV tổ chức làm việc nhóm 4: Đọc các tình huống trong SGK, thảo luận đưa ra phương án xử lí và đóng vai thể hiện.<br/>- GV quan sát, hỗ trợ nhóm gặp khó khăn.<br/>- Mời đại diện các nhóm đóng vai; các nhóm khác nhận xét, đưa ra cách xử lí khác.<br/>- GV nhận xét, kết luận chuẩn mực hành vi.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- HS phân vai, trình diễn và nêu phương án xử lí:<br/>+ <strong>Tình huống 1:</strong> Nhận diện hành vi đúng/sai, khuyên bạn hoặc tìm người lớn đáng tin cậy hỗ trợ.<br/>+ <strong>Tình huống 2:</strong> Đồng tình, ủng hộ việc làm tốt; không chê bai hay hùa theo việc sai.<br/>+ <strong>Tình huống 3:</strong> Cư xử trung thực, có trách nhiệm, bảo vệ lẽ phải phù hợp lứa tuổi.<br/>- HS lắng nghe và nêu lại lời chốt.`],
+            [`<strong>3. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV mời một số HS chia sẻ việc làm cụ thể đã hoặc sẽ thực hiện trong tuần này gắn với bài "${title}".<br/>- GV củng cố, dặn dò HS ghi lại việc làm tốt để chia sẻ ở tiết sau.`, `- HS chia sẻ việc làm cụ thể, cảm xúc và suy nghĩ của bản thân.<br/>- Ghi nhiệm vụ vào vở và chuẩn bị cho tiết học sau.`]
           ]
         };
       }
 
+      if (s.includes('công nghệ') || s.includes('tin học') || s.includes('ai')) {
+        return {
+          yccd: [
+            `Nhận biết và mô tả được các bước thực hiện/quy tắc sử dụng an toàn, hiệu quả trong bài "${title}"${ch}.`,
+            `Năng lực tự chủ, tự học; năng lực giải quyết vấn đề và sáng tạo; năng lực giao tiếp và hợp tác.`,
+            `Phẩm chất chăm chỉ, trách nhiệm; có ý thức sử dụng công nghệ an toàn, văn minh.`
+          ],
+          gvAids: `${equip ? equip + '; ' : ''}Video (KĐ); Tranh minh họa các bước, Phiếu BT (KP)`,
+          hsAids: `SGK, vở ghi`,
+          rows: [
+            [`<strong>1. Khởi động</strong><br/>- Tổ chức cho HS vận động theo nhạc hoặc hỏi nhanh kiến thức thực tế liên quan bài "${title}".<br/>- Nhận xét, dẫn dắt vào bài mới.`, `- Tham gia vận động / trả lời nhanh.<br/>- Lắng nghe.`],
+            [`<strong>2. Hoạt động khám phá</strong><br/><strong>Hoạt động khám phá 1: Tìm hiểu các bước thực hiện</strong><br/>- GV cho HS quan sát hình minh họa các bước trong SGK, thảo luận nhóm hoàn thành Phiếu học tập.<br/>- Mời đại diện nhóm trình bày; GV nhận xét và chốt quy trình thực hiện.`, `- HS quan sát, thảo luận nhóm và hoàn thành Phiếu học tập:<br/>+ Bước 1: Chuẩn bị / mở công cụ đúng cách.<br/>+ Bước 2: Thao tác theo đúng trình tự yêu cầu.<br/>+ Bước 3: Kiểm tra kết quả / thực hiện chính xác.<br/>+ Bước 4: Hoàn tất và lưu/kết thúc an toàn.<br/>- Đại diện nhóm trình bày; nhóm khác nhận xét.`],
+            [`<strong>Hoạt động khám phá 2: Lưu ý an toàn & kiến thức cần nhớ</strong><br/>- GV đặt câu hỏi:<br/>+ Vì sao cần tuân thủ đúng quy trình và quy tắc an toàn?<br/>+ Trong tình huống cần thiết, em cần làm gì?<br/>- GV giảng giải thêm và chốt kiến thức.`, `- HS trả lời:<br/>+ Tuân thủ quy trình giúp thao tác chính xác, an toàn, tránh sai sót hoặc rủi ro.<br/>+ Bình tĩnh xử lí theo hướng dẫn hoặc nhờ người lớn hỗ trợ.<br/>- HS lắng nghe.`],
+            [`<strong>3. Hoạt động luyện tập</strong><br/>- GV tổ chức cho HS thực hành/đóng vai xử lí 3 tình huống thực tế gắn với bài "${title}".<br/>- Mời 3 nhóm trình bày; nhận xét, tuyên dương và gọi HS đọc phần Ghi nhớ trong SGK.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- Các nhóm chọn tình huống, thực hành/sắm vai và nêu rõ cách làm đúng.<br/>- Các nhóm còn lại nhận xét.<br/>- HS đọc phần Ghi nhớ trong SGK.`],
+            [`<strong>4. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV mời HS chia sẻ cảm xúc sau tiết học và yêu cầu về nhà chia sẻ nội dung bài học với người thân.<br/>- Nhận xét tiết dạy, dặn dò.`, `- HS tham gia chia sẻ.<br/>- HS lắng nghe, rút kinh nghiệm.`]
+          ]
+        };
+      }
+
+      // HĐTN, Tiếng Anh, Âm nhạc, Mĩ thuật, GDTC
       return {
-        comp: [
-          `Nhận biết và trình bày được nội dung, quy tắc, chuẩn mực hoặc kỹ năng cốt lõi của bài "${title}"${ch} theo Chương trình GDPT 2018.`,
-          `Thực hành được các thao tác/kỹ năng cơ bản hoặc biết phân tích, xử lí tình huống thực tiễn phù hợp lứa tuổi học sinh ${grade}.`,
-          `Vận dụng kiến thức, kỹ năng vừa học vào sinh hoạt, học tập hằng ngày một cách chủ động, an toàn và sáng tạo.`
+        yccd: [
+          `Thực hiện được yêu cầu trọng tâm của bài "${title}"${ch}; biết cách vận dụng kiến thức, kĩ năng vào sinh hoạt, học tập thực tế.`,
+          `Năng lực tự chủ và tự học; năng lực giao tiếp và hợp tác; năng lực giải quyết vấn đề và sáng tạo.`,
+          `Phẩm chất trách nhiệm, trung thực, nhân ái, chăm chỉ; tích cực tham gia hoạt động tập thể.`
         ],
-        teacherAids: `${equip ? `Thiết bị theo KHDH (${equip}); ` : ''}Tranh ảnh tình huống minh họa bài "${title}", bảng phụ ghi các bước thực hành/nội dung chốt, phiếu thảo luận nhóm và bộ thẻ tín hiệu.`,
-        warmupGV: [
-          `Tổ chức trò chơi khởi động ("Hỏi nhanh – Đáp gọn" hoặc đóng vai tình huống ngắn) gắn với trải nghiệm quen thuộc của HS để kết nối vào bài "${title}".`,
-          ...(integPhase === 'explore' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-          `Nhận xét và dẫn dắt ghi tên bài học "${title}" lên bảng.`
-        ],
-        warmupHS: [
-          `Tham gia khởi động sôi nổi.<br/><em>Dự kiến câu trả lời của HS:</em> Nêu được trải nghiệm cá nhân hoặc nhận xét ban đầu đúng hướng về tình huống GV đặt ra.`,
-          `Nhắc lại tên bài và mở SGK.`
-        ],
-        explore1GV: [
-          `<strong>Hoạt động 2.1. Quan sát – Tìm hiểu tình huống / Kiến thức mới:</strong>`,
-          `Cho HS quan sát tranh/tình huống mở đầu trong SGK bài "${title}".`,
-          `Chia nhóm 4 theo phương pháp ${method}, giao phiếu thảo luận trả lời câu hỏi gợi mở.`
-        ],
-        explore1HS: [
-          `Quan sát tranh/tình huống và thảo luận nhóm 4.`,
-          `<em>Đáp án dự kiến trên phiếu nhóm:</em> Phân tích đúng hành vi/nội dung trong từng bức tranh SGK (nêu rõ việc nào nên làm, việc nào chưa đúng và vì sao).`
-        ],
-        explore2GV: [
-          `<strong>Hoạt động 2.2. Báo cáo – Thảo luận và chốt kiến thức/quy trình:</strong>`,
-          `Mời đại diện 2–3 nhóm trình bày; khuyến khích các nhóm nhận xét, bổ sung.`,
-          `GV chuẩn hóa và chốt các bước thực hiện/chuẩn mực hành vi trọng tâm lên bảng.`
-        ],
-        explore2HS: [
-          `Đại diện nhóm báo cáo; các nhóm khác bổ sung ý kiến.`,
-          `<em>Nội dung chốt HS cần ghi nhớ:</em> Trình bày lại đầy đủ quy trình thực hiện hoặc chuẩn mực hành vi cốt lõi của bài "${title}".`
-        ],
-        practiceGV: [
-          `<strong>Hoạt động 3.1 (Thực hành cơ bản):</strong> Hướng dẫn HS thực hành cá nhân hoặc theo cặp các nhiệm vụ/bài tập trong SGK; GV quan sát, hỗ trợ HS còn lúng túng.`,
-          `<strong>Hoạt động 3.2 (Xử lí tình huống / Đóng vai):</strong> Giao 2 tình huống thực tiễn gần gũi để các nhóm thảo luận, đóng vai hoặc trưng bày sản phẩm trước lớp. GV đánh giá, khích lệ theo Thông tư 27.`,
-          ...(integPhase === 'practice' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : [])
-        ],
-        practiceHS: [
-          `<em>Đáp án / Sản phẩm dự kiến của HS:</em><br/>+ <strong>Hoạt động 3.1:</strong> Hoàn thành đúng các bước thực hành/bài tập trong SGK (chọn đúng phương án xử lí hoặc thao tác đúng quy trình).<br/>+ <strong>Hoạt động 3.2 (Xử lí tình huống):</strong><br/>&nbsp;&nbsp;• <em>Tình huống 1:</em> Đưa ra cách ứng xử văn minh, an toàn, đúng chuẩn mực bài "${title}".<br/>&nbsp;&nbsp;• <em>Tình huống 2:</em> Giải thích hợp lí, biết khuyên nhủ/hỗ trợ bạn bè phù hợp lứa tuổi.`
-        ],
-        applyGV: [
-          `Hướng dẫn HS liên hệ bản thân: <em>"Sau bài '${title}', em sẽ vận dụng điều gì vào sinh hoạt ở lớp và ở nhà cùng gia đình?"</em>`,
-          ...(integPhase === 'apply' ? [`<em>Tích hợp theo KHDH:</em> ${notes}`] : []),
-          `Hệ thống lại kiến thức trọng tâm, nhận xét tiết học và dặn chuẩn bị đồ dùng tiết sau.`
-        ],
-        applyHS: [
-          `<em>Dự kiến chia sẻ của HS:</em> Nêu được 1–2 việc làm cụ thể sẽ thực hiện ngay ở lớp học và gia đình.`,
-          `Lắng nghe dặn dò và thu xếp sách vở gọn gàng.`
+        gvAids: `${equip ? equip + '; ' : ''}Tranh SGK, phiếu hoạt động nhóm, bảng nhóm`,
+        hsAids: `SGK, vở ghi, đồ dùng học tập cơ bản`,
+        rows: [
+          [`<strong>1. Khởi động</strong><br/>- GV tổ chức trò chơi khởi động ngắn gắn với chủ đề "${title}".<br/>- GV hỏi gợi mở để kết nối vào bài mới.<br/>- GV giới thiệu tên bài học.`, `- HS tham gia trò chơi sôi nổi.<br/>- HS trả lời câu hỏi gợi mở theo trải nghiệm thực tế.<br/>- HS lắng nghe và nhắc lại tên bài.`],
+          [`<strong>2. Khám phá</strong><br/>- GV yêu cầu HS quan sát tranh/đọc nhiệm vụ trong SGK.<br/>- GV hỏi:<br/>+ Để thực hiện tốt nội dung bài "${title}", nhóm cần chuẩn bị và chú ý những việc gì?<br/>+ Vì sao cần phân công nhiệm vụ rõ ràng trong nhóm?<br/>- GV giao nhiệm vụ thảo luận nhóm 4 ghi vào bảng nhóm.<br/>- Mời đại diện nhóm trình bày; GV nhận xét và chốt nội dung chính.`, `- HS quan sát hình, đọc yêu cầu.<br/>- HS trả lời:<br/>+ Nêu rõ các bước chuẩn bị, cách thực hiện và tiêu chí đánh giá.<br/>+ Phân công rõ giúp mỗi bạn biết việc của mình, tránh trùng lặp, thiếu việc.<br/>- HS thảo luận nhóm 4, ghi kết quả vào bảng nhóm và cử đại diện trình bày.<br/>- HS lắng nghe, ghi nhớ nội dung chốt.`],
+          [`<strong>3. Luyện tập – Thực hành</strong><br/>- GV giao nhiệm vụ cho các nhóm thực hành/trình bày sản phẩm hoặc đóng vai theo phương pháp ${method}.<br/>- Mời các nhóm khác nhận xét, góp ý theo tiêu chí.<br/>- GV nhận xét, tuyên dương.${integPhase === 'practice' ? `<br/><em>Tích hợp:</em> ${notes}` : ''}`, `- Các nhóm thực hành, phân công người trình bày và người hỗ trợ.<br/>- Đại diện nhóm trình bày sản phẩm/kết quả thực hành (*).<br/>- Nhóm khác góp ý ưu điểm và điểm cần bổ sung.<br/>- HS lắng nghe và điều chỉnh.`],
+          [`<strong>4. Vận dụng</strong><br/>${integPhase === 'apply' ? `<em>Tích hợp:</em> ${notes}<br/>` : ''}- GV yêu cầu mỗi nhóm/HS nêu 1 việc cụ thể sẽ thực hiện ở nhà và ở lớp sau bài "${title}".<br/>- GV chốt tiết học, nhận xét và dặn dò chuẩn bị bài sau.`, `- HS nêu việc cụ thể sẽ thực hiện và cam kết hoàn thành đúng hạn.<br/>- HS lắng nghe, ghi nhớ nhiệm vụ.`]
         ]
       };
     }
 
     function buildKHBDHtml({ grade, lessonType, subject, book, title, duration, method, notes, school, cls, teacher, incWorksheet, incQuiz, chapter = "", equip = "", period = "", week = "" }) {
       const plan = buildDetailedSubjectPlan({ subject, title, grade, book, lessonType, method, chapter, equip, notes });
-      const fmtList = arr => arr.map(line => `<div>- ${line}</div>`).join('');
+      const rowsHtml = plan.rows.map(([gv, hs]) => `
+              <tr>
+                <td style="border-right:1px solid #000;border-top:none;border-bottom:none;padding:5px 6px;vertical-align:top;background:none;">${gv}</td>
+                <td style="border-top:none;border-bottom:none;padding:5px 6px;vertical-align:top;background:none;">${hs}</td>
+              </tr>`).join('');
 
       return `
-        <div style="font-family:'Times New Roman',serif;font-size:14pt;line-height:1.45;color:#000;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <div><strong>${school.toUpperCase()}</strong><br/>Giáo viên: ${teacher}</div>
-            <div style="text-align:right;"><strong>KẾ HOẠCH BÀI DẠY</strong><br/><em>Môn: ${subject} — ${grade} (Lớp ${cls})</em></div>
+        <div style="font-family:'Times New Roman',serif;font-size:14pt;line-height:1.4;color:#000;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <div><strong>${week ? `TUẦN ${week}` : school.toUpperCase()}</strong></div>
+            <div style="font-style:italic;">${school} · Lớp ${cls} · GV: ${teacher}</div>
           </div>
-          <h1 style="text-align:center;font-size:14pt;font-weight:bold;text-transform:uppercase;margin:8px 0 4px 0;">BÀI: ${title.toUpperCase()}</h1>
-          <p style="text-align:center;margin:0 0 10px 0;">${chapter ? `Chủ đề / Mạch nội dung: <em>${chapter}</em><br/>` : ''}${week ? `Tuần ${week}` : ''}${period ? ` • Tiết theo KHMH: ${period}` : ''}${week || period ? ' • ' : ''}Bộ sách: ${book} • Hình thức: ${lessonType}</p>
+          <div style="display:flex;justify-content:space-between;font-weight:bold;margin-top:4px;">
+            <div>${subject}</div>
+            <div>${period ? `Tiết ${period}` : grade}</div>
+            <div style="font-weight:normal;font-style:italic;">(${book})</div>
+          </div>
+          <h1 style="text-align:center;font-size:14pt;font-weight:bold;text-transform:uppercase;margin:6px 0 8px 0;">${title.toUpperCase()}</h1>
 
-          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">I. YÊU CẦU CẦN ĐẠT:</h2>
-          <p style="margin:3px 0;"><strong>1. Năng lực đặc thù:</strong></p>
-          <ul style="margin:2px 0 4px 22px;padding:0;list-style-type:disc;">
-            ${plan.comp.map(c => `<li>${c}</li>`).join('')}
-          </ul>
-          <p style="margin:3px 0;"><strong>2. Năng lực chung:</strong></p>
-          <ul style="margin:2px 0 4px 22px;padding:0;list-style-type:disc;">
-            <li><strong>Tự chủ và tự học:</strong> Chủ động đọc trước nội dung SGK, tích cực thực hiện nhiệm vụ cá nhân và tự kiểm tra, điều chỉnh lỗi sai trong quá trình học tập.</li>
-            <li><strong>Giao tiếp và hợp tác:</strong> Biết lắng nghe, trình bày rõ ràng ý kiến cá nhân và phối hợp nhịp nhàng với bạn trong hoạt động nhóm đôi, nhóm 4 theo phương pháp ${method}.</li>
-            <li><strong>Giải quyết vấn đề và sáng tạo:</strong> Biết vận dụng kiến thức bài "${title}" để xử lí linh hoạt các bài tập và tình huống thực tiễn gần gũi.</li>
-          </ul>
-          <p style="margin:3px 0;"><strong>3. Phẩm chất:</strong></p>
-          <ul style="margin:2px 0 4px 22px;padding:0;list-style-type:disc;">
-            <li><strong>Chăm chỉ:</strong> Tích cực tham gia phát biểu xây dựng bài, hoàn thành đầy đủ các nhiệm vụ học tập được giao.</li>
-            <li><strong>Trung thực và trách nhiệm:</strong> Trung thực trong đánh giá bài làm của mình và bạn; có ý thức giữ gìn sách vở, đồ dùng học tập gọn gàng và thực hiện tốt lời hứa vận dụng vào đời sống.</li>
-          </ul>
-          ${notes ? `<p style="margin:4px 0;"><strong>4. Nội dung điều chỉnh, tích hợp:</strong> ${notes}</p>` : ''}
+          <h2 style="font-size:14pt;font-weight:bold;margin:8px 0 3px 0;">I. YÊU CẦU CẦN ĐẠT:</h2>
+          ${plan.yccd.map(y => `<p style="margin:2px 0;text-align:justify;">- ${y}</p>`).join('')}
+          ${notes ? `<p style="margin:2px 0;text-align:justify;"><strong>Tích hợp / Điều chỉnh:</strong> ${notes}</p>` : ''}
 
-          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">II. ĐỒ DÙNG DẠY - HỌC:</h2>
-          <ul style="margin:2px 0 6px 22px;padding:0;list-style-type:disc;">
-            <li><strong>Giáo viên:</strong> ${plan.teacherAids}</li>
-            <li><strong>Học sinh:</strong> SGK ${subject} ${grade} (${book}), vở ô li, bảng con, phấn, bút và đồ dùng học tập cơ bản.</li>
-          </ul>
+          <h2 style="font-size:14pt;font-weight:bold;margin:8px 0 3px 0;">II. ĐỒ DÙNG DẠY - HỌC:</h2>
+          <p style="margin:2px 0;">- GV: ${plan.gvAids}</p>
+          <p style="margin:2px 0;">- HS: ${plan.hsAids}</p>
 
-          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">III. CÁC HOẠT ĐỘNG DẠY - HỌC CHỦ YẾU:</h2>
+          <h2 style="font-size:14pt;font-weight:bold;margin:8px 0 4px 0;">III. CÁC HOẠT ĐỘNG DẠY - HỌC CHỦ YẾU:</h2>
           <table class="khbd-table" style="width:100%;border-collapse:collapse;border:1px solid #000;color:#000;background:none;">
             <thead>
               <tr>
-                <th style="width:52%;border-bottom:1px solid #000;border-right:1px solid #000;padding:6px;text-align:center;font-weight:bold;background:none;color:#000;">Hoạt động của giáo viên</th>
-                <th style="width:48%;border-bottom:1px solid #000;padding:6px;text-align:center;font-weight:bold;background:none;color:#000;">Hoạt động của học sinh</th>
+                <th style="width:50%;border-bottom:1px solid #000;border-right:1px solid #000;padding:6px;text-align:center;font-weight:bold;background:none;color:#000;">Hoạt động của giáo viên</th>
+                <th style="width:50%;border-bottom:1px solid #000;padding:6px;text-align:center;font-weight:bold;background:none;color:#000;">Hoạt động của học sinh</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td style="border-right:1px solid #000;border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="font-weight:bold;margin-bottom:3px;">1. Hoạt động Mở đầu (Khởi động – Kết nối)</div>
-                  ${fmtList(plan.warmupGV)}
-                </td>
-                <td style="border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="margin-top:22px;">${fmtList(plan.warmupHS)}</div>
-                </td>
-              </tr>
-              <tr>
-                <td style="border-right:1px solid #000;border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="font-weight:bold;margin-bottom:3px;">2. Hoạt động Hình thành kiến thức mới (Khám phá)</div>
-                  ${fmtList(plan.explore1GV)}
-                  <div style="margin-top:6px;">${fmtList(plan.explore2GV)}</div>
-                </td>
-                <td style="border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="margin-top:22px;">${fmtList(plan.explore1HS)}</div>
-                  <div style="margin-top:10px;">${fmtList(plan.explore2HS)}</div>
-                </td>
-              </tr>
-              <tr>
-                <td style="border-right:1px solid #000;border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="font-weight:bold;margin-bottom:3px;">3. Hoạt động Luyện tập – Thực hành</div>
-                  ${fmtList(plan.practiceGV)}
-                </td>
-                <td style="border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="margin-top:22px;">${fmtList(plan.practiceHS)}</div>
-                </td>
-              </tr>
-              <tr>
-                <td style="border-right:1px solid #000;border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="font-weight:bold;margin-bottom:3px;">4. Hoạt động Vận dụng – Trải nghiệm</div>
-                  ${fmtList(plan.applyGV)}
-                </td>
-                <td style="border-top:none;border-bottom:none;padding:6px;vertical-align:top;background:none;">
-                  <div style="margin-top:22px;">${fmtList(plan.applyHS)}</div>
-                </td>
-              </tr>
+              ${rowsHtml}
             </tbody>
           </table>
 
-          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">IV. ĐIỀU CHỈNH SAU TIẾT DẠY :</h2>
-          <p style="margin:4px 0;">....................................................................................................................................................</p>
-          <p style="margin:4px 0;">....................................................................................................................................................</p>
+          <h2 style="font-size:14pt;font-weight:bold;margin:8px 0 3px 0;">IV. ĐIỀU CHỈNH SAU TIẾT DẠY :</h2>
+          <p style="margin:3px 0;">....................................................................................................................................................</p>
+          <p style="margin:3px 0;">....................................................................................................................................................</p>
 
           ${incWorksheet ? `
-          <h2 style="font-size:14pt;font-weight:bold;margin:12px 0 4px 0;">PHỤ LỤC: PHIẾU HỌC TẬP NHÓM (IN KÈM TIẾT DẠY)</h2>
+          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">PHIẾU HỌC TẬP NHÓM</h2>
           <table style="width:100%;border-collapse:collapse;border:1px solid #000;color:#000;background:none;">
             <tbody>
-              <tr><td style="border:1px solid #000;padding:6px;"><strong>Nhiệm vụ 1 (Mức 1 — Nhận biết):</strong> Nêu lại kiến thức/quy tắc trọng tâm vừa khám phá trong bài <em>"${title}"</em>.</td></tr>
-              <tr><td style="border:1px solid #000;padding:6px;"><strong>Nhiệm vụ 2 (Mức 2 — Kết nối):</strong> Thảo luận nhóm đôi hoàn thành bài tập thực hành trọng tâm trong SGK ${subject} ${grade} (${book}).</td></tr>
-              <tr><td style="border:1px solid #000;padding:6px;"><strong>Nhiệm vụ 3 (Mức 3 — Vận dụng):</strong> Nêu 1 ví dụ hoặc tình huống thực tế ở lớp học/gia đình có vận dụng kiến thức bài học hôm nay.</td></tr>
+              <tr><td style="border:1px solid #000;padding:5px;"><strong>Nhiệm vụ 1 (*):</strong> Nêu lại kiến thức/quy tắc trọng tâm của bài <em>"${title}"</em>.</td></tr>
+              <tr><td style="border:1px solid #000;padding:5px;"><strong>Nhiệm vụ 2 (**):</strong> Thảo luận nhóm đôi hoàn thành bài tập thực hành trọng tâm trong SGK ${subject} ${grade}.</td></tr>
+              <tr><td style="border:1px solid #000;padding:5px;"><strong>Nhiệm vụ 3 (***):</strong> Vận dụng giải quyết tình huống thực tế gắn với đời sống hằng ngày.</td></tr>
             </tbody>
           </table>` : ''}
           ${incQuiz ? `
-          <h2 style="font-size:14pt;font-weight:bold;margin:12px 0 4px 0;">CÂU HỎI CỦNG CỐ NHANH CUỐI TIẾT</h2>
-          <ol style="margin:2px 0 4px 22px;padding:0;">
-            <li><strong>Câu 1:</strong> Nội dung trọng tâm nhất em học được qua bài <em>"${title}"</em> là gì?</li>
-            <li><strong>Câu 2:</strong> Khi thực hành bài tập hôm nay, chúng ta cần lưu ý điều gì để tránh nhầm lẫn?</li>
-            <li><strong>Câu 3:</strong> Em có thể áp dụng kiến thức bài học này vào việc gì trong cuộc sống hằng ngày?</li>
-          </ol>` : ''}
+          <h2 style="font-size:14pt;font-weight:bold;margin:10px 0 4px 0;">CÂU HỎI CỦNG CỐ NHANH CUỐI TIẾT</h2>
+          <p style="margin:2px 0;">1. Nội dung trọng tâm em học được qua bài <em>"${title}"</em> là gì?</p>
+          <p style="margin:2px 0;">2. Khi làm bài tập hôm nay cần lưu ý điều gì để tránh nhầm lẫn?</p>
+          <p style="margin:2px 0;">3. Em áp dụng kiến thức vừa học vào việc gì ở lớp và ở nhà?</p>` : ''}
         </div>
       `;
     }
