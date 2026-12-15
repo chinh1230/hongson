@@ -2058,7 +2058,7 @@ Hoàng Đức Mạnh</textarea>
       if (viewId === 'salary') calculateSalary();
       if (viewId === 'library') renderLibrary();
       if (viewId === 'repo') { renderRepo(); fetchCloudRepo(true); }
-      if (viewId === 'textbooks') { if (typeof syncSgkLinksFromCloudRepo === 'function') syncSgkLinksFromCloudRepo(); renderTextbooksView(); fetchCloudRepo(true); }
+      if (viewId === 'textbooks') { if (typeof syncSgkLinksFromCloudRepo === 'function') syncSgkLinksFromCloudRepo(); renderTextbooksView(); const curBook = SGK_CATALOG.find(b => b.id === sgkState.activeBookId) || SGK_CATALOG[0]; if (curBook && getEffectiveBookDriveUrl(curBook.id)) openBookPdfViewer(curBook, curBook.chapters[sgkState.activeChapterIdx]?.lessons[sgkState.activeLessonIdx]?.page || 1); fetchCloudRepo(true); }
     }
 
     function closeMobileSidebar() {
@@ -6340,6 +6340,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
     const SGK_CATALOG = [
       {
         id: 'toan-5-1',
+        driveFileId: '1Z0qgTIfDz6PKM5re0OQpN4sDCx1NMYrN',
+        driveUrl: 'https://drive.google.com/file/d/1Z0qgTIfDz6PKM5re0OQpN4sDCx1NMYrN/view',
         title: 'Toán 5 – Tập 1',
         shortTitle: 'Toán 5 Tập 1',
         subject: 'Toán',
@@ -6401,6 +6403,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'toan-5-2',
+        driveFileId: '1zkSd0q770iy8Fsg7W8toU5b9nbn37hee',
+        driveUrl: 'https://drive.google.com/file/d/1zkSd0q770iy8Fsg7W8toU5b9nbn37hee/view',
         title: 'Toán 5 – Tập 2',
         shortTitle: 'Toán 5 Tập 2',
         subject: 'Toán',
@@ -6467,6 +6471,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'tv-5-1',
+        driveFileId: '1DFvDVCoFg3fOGgHPShOi-uMgNcor3D1A',
+        driveUrl: 'https://drive.google.com/file/d/1DFvDVCoFg3fOGgHPShOi-uMgNcor3D1A/view',
         title: 'Tiếng Việt 5 – Tập 1',
         shortTitle: 'Tiếng Việt 5 Tập 1',
         subject: 'Tiếng Việt',
@@ -6523,6 +6529,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'tv-5-2',
+        driveFileId: '1RBjqY-xgfVc96ZcZ8YKfc65u_kAUuqhk',
+        driveUrl: 'https://drive.google.com/file/d/1RBjqY-xgfVc96ZcZ8YKfc65u_kAUuqhk/view',
         title: 'Tiếng Việt 5 – Tập 2',
         shortTitle: 'Tiếng Việt 5 Tập 2',
         subject: 'Tiếng Việt',
@@ -6577,6 +6585,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'ta-5-1',
+        driveFileId: '1Rkk2Na4G-6o6qE-57axF9KpEocB-rX9i',
+        driveUrl: 'https://drive.google.com/file/d/1Rkk2Na4G-6o6qE-57axF9KpEocB-rX9i/view',
         title: 'Tiếng Anh 5 – Tập 1 (Global Success)',
         shortTitle: 'Tiếng Anh 5 Tập 1',
         subject: 'Tiếng Anh',
@@ -6608,6 +6618,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'ta-5-2',
+        driveFileId: '1s7z8zMJ5zLF5J88vfkDTPymWQaDlVzmP',
+        driveUrl: 'https://drive.google.com/file/d/1s7z8zMJ5zLF5J88vfkDTPymWQaDlVzmP/view',
         title: 'Tiếng Anh 5 – Tập 2 (Global Success)',
         shortTitle: 'Tiếng Anh 5 Tập 2',
         subject: 'Tiếng Anh',
@@ -6638,6 +6650,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'lsdl-5',
+        driveFileId: '1GVUpwILyNnKM4i8LnT7Bf24rvbdjCa0X',
+        driveUrl: 'https://drive.google.com/file/d/1GVUpwILyNnKM4i8LnT7Bf24rvbdjCa0X/view',
         title: 'Lịch sử và Địa lí 5',
         shortTitle: 'Lịch sử và Địa lí 5',
         subject: 'Lịch sử và Địa lí',
@@ -6692,6 +6706,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'tinhoc-5',
+        driveFileId: '1CEJIusAtQgjKI75apevYd8bWzGXHhryB',
+        driveUrl: 'https://drive.google.com/file/d/1CEJIusAtQgjKI75apevYd8bWzGXHhryB/view',
         title: 'Tin học 5',
         shortTitle: 'Tin học 5',
         subject: 'Tin học',
@@ -6736,6 +6752,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'congnghe-5',
+        driveFileId: '19_3dUpOBr3XNmZ2NBoqBFiw4UszaySuU',
+        driveUrl: 'https://drive.google.com/file/d/19_3dUpOBr3XNmZ2NBoqBFiw4UszaySuU/view',
         title: 'Công nghệ 5',
         shortTitle: 'Công nghệ 5',
         subject: 'Công nghệ',
@@ -6763,6 +6781,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
       },
       {
         id: 'amnhac-5',
+        driveFileId: '1pWi1IrSwSiGLDCIdVzdaGXxry6aSQdGk',
+        driveUrl: 'https://drive.google.com/file/d/1pWi1IrSwSiGLDCIdVzdaGXxry6aSQdGk/view',
         title: 'Âm nhạc 5',
         shortTitle: 'Âm nhạc 5',
         subject: 'Âm nhạc',
@@ -7508,7 +7528,11 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
     }
 
     function getEffectiveBookDriveUrl(bookId) {
-      return sgkState.driveLinks[bookId] || (sgkState.cloudLinks[bookId] && sgkState.cloudLinks[bookId].url) || '';
+      const catBook = SGK_CATALOG.find(b => b.id === bookId);
+      return sgkState.driveLinks[bookId]
+        || (sgkState.cloudLinks[bookId] && sgkState.cloudLinks[bookId].url)
+        || (catBook && catBook.driveUrl)
+        || '';
     }
 
     function openRawDrivePdfInViewer(title, rawUrl) {
@@ -7946,6 +7970,10 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
             sgkState.activeChapterIdx = 0;
             sgkState.activeLessonIdx = 0;
             renderTextbooksView();
+            const picked = SGK_CATALOG.find(b => b.id === sgkState.activeBookId);
+            if (picked && getEffectiveBookDriveUrl(picked.id)) {
+              openBookPdfViewer(picked, picked.chapters[0]?.lessons[0]?.page || 1);
+            }
             return;
           }
           const selBtn = e.target.closest('[data-sgk-select]');
