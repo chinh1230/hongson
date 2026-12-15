@@ -2864,18 +2864,28 @@ Hoàng Đức Mạnh</textarea>
     function parseUserSgkToPairs(rawText, subject) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const pairs = [];
+      const extractExLabel = (txt) => {
+        const m = String(txt || '').match(/^(Bài\s*\d+[a-z]?|Câu\s*\d+[a-z]?|Thực\s*hành\s*\d*|Activity\s*\d+|(\d+)\.)/i);
+        if (!m) return '';
+        return m[2] ? `Bài ${m[2]}` : m[1].replace(/\s+/g, ' ').trim();
+      };
+      const withExBadge = (label, hsBody) => {
+        if (!label || /^(?:<strong>)?\s*(?:Bài|Câu|Thực hành|Activity)\s*\d*/i.test(hsBody.trim())) return hsBody;
+        return `<strong>${escapeHtml(label)}.</strong><br/>${hsBody}`;
+      };
       for (const line of lines) {
+        const exLabel = extractExLabel(line);
         // 0-PRE-A. Trắc nghiệm Chọn câu trả lời đúng (A, B, C, D)
         const mcParsed = parseMultipleChoiceLine(line);
         if (mcParsed) {
-          pairs.push([mcParsed.gvHtml, mcParsed.hsHtml]);
+          pairs.push([mcParsed.gvHtml, withExBadge(exLabel, mcParsed.hsHtml)]);
           continue;
         }
 
         // 0-PRE-B. Điền Đ, S ? vào ô trống
         const tfParsed = parseTrueFalseLine(line);
         if (tfParsed) {
-          pairs.push([tfParsed.gvHtml, tfParsed.hsHtml]);
+          pairs.push([tfParsed.gvHtml, withExBadge(exLabel, tfParsed.hsHtml)]);
           continue;
         }
 
@@ -2886,7 +2896,7 @@ Hoàng Đức Mạnh</textarea>
           if (tBlocks.length > 0) {
             pairs.push([
               `- GV yêu cầu HS đặt tính rồi tính số đo thời gian: ${escapeHtml(line)}`,
-              `- HS đặt tính thẳng cột đơn vị thời gian:<div style="margin-top:3pt;">${tBlocks.join('')}</div>`
+              withExBadge(exLabel, `- HS đặt tính thẳng cột đơn vị thời gian:<div style="margin-top:3pt;">${tBlocks.join('')}</div>`)
             ]);
             continue;
           }
@@ -2900,7 +2910,7 @@ Hoàng Đức Mạnh</textarea>
             const lbl = labelMatch ? labelMatch[1] + ' ' : '';
             pairs.push([
               `- ${escapeHtml(lbl)}GV yêu cầu HS hoàn thành bảng sau:${grid.gvTable}`,
-              `- HS hoàn thành bảng:${grid.hsTable}`
+              withExBadge(exLabel, `- HS hoàn thành bảng:${grid.hsTable}`)
             ]);
             continue;
           }
@@ -2914,7 +2924,7 @@ Hoàng Đức Mạnh</textarea>
             if (blocks.length > 0) {
               pairs.push([
                 `- GV yêu cầu HS thực hiện: ${escapeHtml(line)}`,
-                `- HS đặt tính rồi tính:<div style="margin-top:3pt;">${blocks.join('')}</div>`
+                withExBadge(exLabel, `- HS đặt tính rồi tính:<div style="margin-top:3pt;">${blocks.join('')}</div>`)
               ]);
               continue;
             }
@@ -2931,7 +2941,7 @@ Hoàng Đức Mạnh</textarea>
           if (solved.length > 0) {
             pairs.push([
               `- GV yêu cầu HS ${prefix ? escapeHtml(prefix) : 'điền vào ô trống:'}<br/>${solved.map(s => '+ ' + s.gvHtml).join('<br/>')}`,
-              `- HS điền vào ô trống:<br/>${solved.map(s => '+ ' + s.hsHtml).join('<br/>')}`
+              withExBadge(exLabel, `- HS điền vào ô trống:<br/>${solved.map(s => '+ ' + s.hsHtml).join('<br/>')}`)
             ]);
             continue;
           }
@@ -2952,7 +2962,7 @@ Hoàng Đức Mạnh</textarea>
           }).filter(Boolean);
           pairs.push([
             `- GV yêu cầu HS thực hiện: ${escapeHtml(line)}`,
-            `- HS thực hiện:<br/>${answers.join('<br/>')}`
+            withExBadge(exLabel, `- HS thực hiện:<br/>${answers.join('<br/>')}`)
           ]);
         } else {
           const ev = safeEvalMathExpr(line);
@@ -3079,13 +3089,14 @@ Hoàng Đức Mạnh</textarea>
             ['<strong>1. Khởi động</strong>', ''],
             [`- GV tổ chức trò chơi “Ai nhanh hơn” ôn kiến thức cũ:<br/>${ex1[0]}`, `- HS thực hiện bảng con và trả lời:<br/>${ex1[1]}`],
             [`- GV nhận xét, tuyên dương và dẫn dắt vào bài mới: <em>${escapeHtml(title)}</em>.`, '- HS lắng nghe, nhắc lại tên bài.'],
-            ['<strong>2. Khám phá / Luyện tập – Thực hành</strong>', '<strong>Bài 1.</strong> <em>(Dán đề SGK vào ô bên trái hoặc bấm "🤖 Soạn chi tiết bằng AI" để điền đúng bài SGK)</em>'],
+            ['<strong>2. Khám phá / Luyện tập – Thực hành</strong>', '<strong>Bài 1.</strong> <em>(Dán đề SGK vào ô bên trái hoặc bấm "🤖 Soạn chi tiết bằng AI" để lấy đủ từng bài SGK)</em>'],
             ['- GV gọi 1 HS đọc yêu cầu Bài 1.<br/>- Yêu cầu HS làm việc cá nhân vào bảng con/vở.', '- 1 HS đọc yêu cầu bài.<br/>- HS làm bài cá nhân và trình bày phép tính, kết quả (*).'],
             ['- Gọi HS chia sẻ bài; nhận xét, chốt đáp án đúng.', '- HS chia sẻ bài; cả lớp nhận xét, đối chiếu kết quả.'],
             ['- GV gọi 1 HS đọc đề Bài 2; hướng dẫn HS phân tích đề và làm việc nhóm đôi.', '<strong>Bài 2.</strong><br/>- 1 HS đọc đề; HS thảo luận nhóm đôi và trình bày lời giải (**).'],
             ['- Mời đại diện nhóm báo cáo; các nhóm khác nhận xét, bổ sung.', '- Đại diện nhóm trình bày Bài giải và Đáp số; các nhóm khác nhận xét.'],
-            ['<strong>3. Vận dụng</strong>', '<strong>Bài 3 (Vận dụng thực tế).</strong>'],
-            ['- GV nêu tình huống thực tế gắn với bài học, yêu cầu HS suy nghĩ trả lời nhanh.', '- HS nêu cách giải và đáp án đúng (***).'],
+            ['- GV gọi 1 HS đọc yêu cầu Bài 3; hướng dẫn HS hoàn thành vào vở.', '<strong>Bài 3.</strong><br/>- 1 HS đọc yêu cầu; HS làm bài và trình bày kết quả (**).'],
+            ['<strong>3. Vận dụng</strong>', '<strong>Bài 4 (Vận dụng).</strong>'],
+            ['- GV gọi HS đọc Bài 4 / nêu tình huống thực tế gắn với bài học.', '- HS nêu cách giải và đáp án đúng (***).'],
             ['- GV nhận xét tiết học, tuyên dương và dặn dò về nhà.', '- HS lắng nghe, ghi nhớ.']
           ]
         };
@@ -3310,7 +3321,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
 3. Đồ dùng dạy học (gvAids, hsAids) ghi cực ngắn gọn (VD gvAids: "Video (KĐ)" hoặc "Video (KĐ); Bảng nhóm", hsAids để trống ""); TUYỆT ĐỐI KHÔNG ghi máy chiếu, tivi, máy tính, bảng điện tử, SGK, vở, bút.
 4. MỖI bài tập (Bài 1., Bài 2., Bài 3.) phải có đủ tiến trình dạy học từng bước (Đọc yêu cầu -> Quan sát/Phân tích -> Làm cá nhân/nhóm -> Trình bày kèm ĐÁP ÁN / BÀI GIẢI THẬT -> Nhận xét -> Chốt) ghép cặp 1-1 ngang hàng giữa cột GV và cột HS.
 5. Với bài Toán "Đặt tính rồi tính" (cộng, trừ, nhân, chia dọc hoặc cộng/trừ số đo thời gian), trình bày đặt tính dọc ở cột HS bằng bảng HTML nhỏ gọn (border-collapse:collapse, gạch ngang border-bottom:1.2px solid #000, chia dọc dùng border-right:1.2px solid #000); bài điền ô trống (Số ?, >, <, = ?, Đ, S ?) dùng ô vuông viền đen <span style="display:inline-block;min-width:22pt;border:1px solid #000;text-align:center;">đáp án</span>; bài kẻ bảng dùng <table style="border-collapse:collapse;border:1px solid #000;">; bài trắc nghiệm A, B, C, D chốt rõ chữ cái đáp án đúng.
-6. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS làm đúng bài 1" hay "HS trả lời câu hỏi SGK". Mọi câu hỏi đều phải có ĐÁP ÁN / BÀI GIẢI THẬT cụ thể và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS khi cần.`;
+6. GIỮ NGUYÊN ĐÚNG số lượng và ĐÚNG số thứ tự các bài tập trong SGK (Bài 1., Bài 2., Bài 3., Bài 4....); TUYỆT ĐỐI KHÔNG tự ý bỏ bớt bài tập hoặc đổi số thứ tự (ví dụ trong SGK là Bài 4 thì phải ghi đúng là Bài 4., không được đổi thành Bài 3).
+7. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS làm đúng bài 1" hay "HS trả lời câu hỏi SGK". Mọi câu hỏi đều phải có ĐÁP ÁN / BÀI GIẢI THẬT cụ thể và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS khi cần.`;
     }
 
     async function generateLessonPlanWithAI() {
@@ -7261,8 +7273,8 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
         exList.forEach(([qRaw, aRaw], idx) => {
           const q = resolveCell(qRaw);
           const a = resolveCell(aRaw);
-          const numMatch = String(q).match(/^(Bài\s*\d+[a-z]?|Câu\s*\d+|Thực hành\s*\d*|Activity\s*\d+)/i);
-          const exLabel = numMatch ? numMatch[1] : `Bài ${idx + 1}`;
+          const numMatch = String(q).match(/^(?:<[^>]+>)*\s*(Bài\s*\d+[a-z]?|Câu\s*\d+[a-z]?|Thực hành\s*\d*|Activity\s*\d+|(\d+)\.)/i);
+          const exLabel = numMatch ? (numMatch[2] ? `Bài ${numMatch[2]}` : numMatch[1]) : `Bài ${idx + 1}`;
           rows.push(['Gọi HS đọc yêu cầu bài.', `<strong>${escapeHtml(exLabel)}.</strong><br/>- Đọc yêu cầu bài.`]);
           rows.push([q, 'Quan sát, phân tích yêu cầu và làm việc cá nhân/nhóm đôi vào vở.']);
           rows.push(['Mời đại diện HS lên bảng trình bày kết quả.', a]);
@@ -7329,12 +7341,15 @@ YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
             ['GV hướng dẫn HS phân tích yêu cầu và làm việc cá nhân vào vở / bảng con.', 'Làm việc cá nhân vào vở / bảng con.'],
             ['Mời 2 HS lên bảng trình bày bài làm của mình.', '2 HS trình bày bài làm chi tiết trên bảng (nêu rõ cách tính và kết quả). (*)'],
             ['Mời HS khác nhận xét, bổ sung; GV chốt đáp án đúng.', 'HS nhận xét, đối chiếu và chữa bài vào vở.'],
-            ['Gọi HS đọc yêu cầu Bài 2 (SGK trang ' + (p + 1) + ').', '<strong>Bài 2.</strong><br/>- Đọc yêu cầu bài.'],
+            ['Gọi HS đọc yêu cầu Bài 2 (SGK trang ' + p + ').', '<strong>Bài 2.</strong><br/>- Đọc yêu cầu bài.'],
             ['Cho HS thảo luận nhóm đôi tóm tắt đề toán và trình bày bài giải vào vở.', 'Thảo luận nhóm đôi, tóm tắt và giải bài vào vở (Lời giải – Phép tính – Đáp số). (**)'],
-            ['Mời đại diện nhóm báo cáo kết quả; nhận xét, tuyên dương.', 'Đại diện nhóm trình bày bài giải; các nhóm khác nhận xét, bổ sung.']
+            ['Mời đại diện nhóm báo cáo kết quả; nhận xét, tuyên dương.', 'Đại diện nhóm trình bày bài giải; các nhóm khác nhận xét, bổ sung.'],
+            ['Gọi HS đọc yêu cầu Bài 3 (SGK trang ' + (p + 1) + ').', '<strong>Bài 3.</strong><br/>- Đọc yêu cầu bài.'],
+            ['GV hướng dẫn HS làm bài vào vở/bảng nhóm và mời đại diện trình bày.', 'HS thực hiện Bài 3, trình bày kết quả và nhận xét chéo. (**)']
           ]},
           { phase: isPractice ? '3. Vận dụng' : '4. Vận dụng', rows: [
-            [`Tổ chức trò chơi “Ai nhanh, ai đúng” củng cố kiến thức bài “${t}” và liên hệ thực tế.`, 'Tham gia trò chơi, vận dụng kiến thức đã học để trả lời nhanh. (***)'],
+            ['Gọi HS đọc yêu cầu Bài 4 (Vận dụng thực tế, SGK trang ' + (p + 1) + ').', '<strong>Bài 4.</strong><br/>- Đọc yêu cầu bài, suy nghĩ cá nhân / thảo luận nhóm đôi.'],
+            [`GV tổ chức HS trình bày đáp án Bài 4 và củng cố kiến thức trọng tâm bài “${t}”.`, 'Đại diện nhóm trình bày kết quả và giải thích cách làm. (***)'],
             ['GV nhận xét tiết dạy, dặn dò HS ôn bài và chuẩn bị bài sau.', 'Lắng nghe, ghi nhớ.']
           ]}
         ];
