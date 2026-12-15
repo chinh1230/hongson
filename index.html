@@ -3266,21 +3266,39 @@ Hoàng Đức Mạnh</textarea>
       const title = document.getElementById('lp-title').value.trim() || 'Bài học';
       const notes = document.getElementById('lp-notes').value.trim();
       const sgkContent = (document.getElementById('lp-sgk-content')?.value || '').trim();
-      return `Hãy soạn Kế hoạch bài dạy (Giáo án) chuẩn Công văn 2345 cho ${grade}, môn ${subject}, bộ sách ${book}, bài "${title}"${notes ? `, tích hợp: ${notes}` : ''}.${sgkContent ? `\nNội dung/bài tập SGK kèm theo:\n${sgkContent}` : ''}
-YÊU CẦU BẮT BUỘC:
+      return `Hãy soạn Kế hoạch bài dạy (Giáo án) chuẩn Công văn 2345 và đúng mẫu giáo án Trường Tiểu học Văn Phú cho ${grade}, môn ${subject}, bộ sách ${book}, bài "${title}"${notes ? `, tích hợp: ${notes}` : ''}.${sgkContent ? `\nNội dung/bài tập SGK kèm theo:\n${sgkContent}` : ''}
+YÊU CẦU BẮT BUỘC THEO ĐÚNG MẪU GIÁO ÁN NHÀ TRƯỜNG:
 1. Trả về DUY NHẤT một khối JSON hợp lệ (không thêm lời giải thích ngoài JSON) theo đúng cấu trúc:
 {
-  "yccd": ["ý 1 năng lực đặc thù...", "ý 2 năng lực chung...", "ý 3 phẩm chất..."],
-  "gvAids": "ngắn gọn đồ dùng GV",
-  "hsAids": "ngắn gọn đồ dùng HS",
+  "yccd": [
+    "Năng lực đặc thù cụ thể của bài học...",
+    "Phát triển năng lực tự chủ, tự học, năng lực giải quyết vấn đề và sáng tạo, năng lực giao tiếp và hợp tác.",
+    "Phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm."
+  ],
+  "gvAids": "Video (KĐ)",
+  "hsAids": "",
   "pairs": [
     ["<strong>1. Khởi động</strong>", ""],
-    ["- GV hỏi cụ thể...", "- HS trả lời cụ thể / phép tính & đáp án cụ thể..."]
+    ["- Tổ chức cho HS vận động theo nhạc / trò chơi khởi động (Video).", "- Tham gia vận động theo nhạc / trò chơi KĐ."],
+    ["- GV nhận xét, dẫn dắt vào bài mới.", "- Lắng nghe."],
+    ["<strong>2. Khám phá</strong>", ""],
+    ["- GV yêu cầu HS quan sát / đọc đề bài...", "- HS quan sát / đọc yêu cầu."],
+    ["<strong>3. Luyện tập, thực hành</strong>", ""],
+    ["- Gọi HS đọc yêu cầu bài.", "<strong>Bài 1.</strong><br/>- Đọc yêu cầu bài."],
+    ["- Cho HS làm việc cá nhân / thảo luận nhóm đôi.", "- Làm việc cá nhân / Thảo luận nhóm đôi."],
+    ["- Mời đại diện HS trình bày kết quả.", "- Đại diện HS trình bày:<br/>(Đáp án / bài giải / đặt tính thật chi tiết...)"],
+    ["- Mời HS khác nhận xét, bổ sung.", "- HS khác nhận xét, bổ sung."],
+    ["- GV nhận xét, tuyên dương, chốt đáp án.", "- HS lắng nghe, chữa bài."],
+    ["<strong>4. Vận dụng</strong>", ""],
+    ["- GV tổ chức trò chơi / câu hỏi vận dụng thực tế...", "- HS tham gia vận dụng."],
+    ["- GV nhận xét tiết dạy, dặn dò về nhà.", "- Lắng nghe."]
   ]
 }
-2. Trong mảng "pairs", MỖI thao tác/câu hỏi của GV phải ghép đúng 1 dòng ngang với thao tác/đáp án/bài giải THẬT của HS (ví dụ: bên GV hỏi "5 × 5 bằng bao nhiêu?" thì bên HS cùng hàng ghi "5 × 5 = 25").
-3. Với các bài Toán Tiểu học có dạng "Đặt tính rồi tính", BẮT BUỘC trình bày cột HS theo dạng đặt tính dọc bằng bảng HTML nhỏ gọn (border-collapse:collapse, gạch ngang border-bottom:1.2px solid #000, phép chia dùng gạch dọc border-right:1.2px solid #000 ngăn số bị chia và số chia); với bài điền ô trống dùng <span style="display:inline-block;min-width:22pt;border:1px solid #000;text-align:center;">đáp án</span> (cột GV để ô trống, cột HS điền đáp án); với bài kẻ bảng dùng <table style="border-collapse:collapse;border:1px solid #000;"> (cột GV để ô trống, cột HS điền đủ kết quả); với cộng/trừ số đo thời gian cũng đặt tính dọc thẳng cột đơn vị (giờ thẳng giờ, phút thẳng phút); với bài Đ, S ? để ô trống ở cột GV và điền Đ/S vào ô ở cột HS; với bài trắc nghiệm A, B, C, D cột HS giải thích ngắn gọn và chốt rõ chữ cái đáp án đúng.
-4. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS trả lời câu hỏi SGK" hay "Viết lời giải trung gian". Mọi câu hỏi tìm hiểu bài, bài tập Toán/Tiếng Việt/Khoa học đều phải có ĐÁP ÁN / BÀI GIẢI / ĐÁP SỐ THẬT đầy đủ và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS.`;
+2. KHÔNG ghi thời lượng (5 phút), (12 phút)... vào tên các mục 1. Khởi động, 2. Khám phá, 3. Luyện tập, thực hành, 4. Vận dụng.
+3. Đồ dùng dạy học (gvAids, hsAids) ghi cực ngắn gọn (VD gvAids: "Video (KĐ)" hoặc "Video (KĐ); Bảng nhóm", hsAids để trống ""); TUYỆT ĐỐI KHÔNG ghi máy chiếu, tivi, máy tính, bảng điện tử, SGK, vở, bút.
+4. MỖI bài tập (Bài 1., Bài 2., Bài 3.) phải có đủ tiến trình dạy học từng bước (Đọc yêu cầu -> Quan sát/Phân tích -> Làm cá nhân/nhóm -> Trình bày kèm ĐÁP ÁN / BÀI GIẢI THẬT -> Nhận xét -> Chốt) ghép cặp 1-1 ngang hàng giữa cột GV và cột HS.
+5. Với bài Toán "Đặt tính rồi tính" (cộng, trừ, nhân, chia dọc hoặc cộng/trừ số đo thời gian), trình bày đặt tính dọc ở cột HS bằng bảng HTML nhỏ gọn (border-collapse:collapse, gạch ngang border-bottom:1.2px solid #000, chia dọc dùng border-right:1.2px solid #000); bài điền ô trống (Số ?, >, <, = ?, Đ, S ?) dùng ô vuông viền đen <span style="display:inline-block;min-width:22pt;border:1px solid #000;text-align:center;">đáp án</span>; bài kẻ bảng dùng <table style="border-collapse:collapse;border:1px solid #000;">; bài trắc nghiệm A, B, C, D chốt rõ chữ cái đáp án đúng.
+6. TUYỆT ĐỐI KHÔNG viết câu chung chung kiểu "HS làm đúng bài 1" hay "HS trả lời câu hỏi SGK". Mọi câu hỏi đều phải có ĐÁP ÁN / BÀI GIẢI THẬT cụ thể và gắn kí hiệu phân hóa (*), (**), (***) ở cột HS khi cần.`;
     }
 
     async function generateLessonPlanWithAI() {
@@ -7177,212 +7195,220 @@ YÊU CẦU BẮT BUỘC:
     function getSgkLessonContent(book, chapter, lesson) {
       const resolveCell = (c) => (typeof c === 'function' ? c() : c);
       const resolveRow = ([g, h]) => [resolveCell(g), resolveCell(h)];
+      const cleanAids = (raw, isCraft = false) => {
+        if (isCraft) return 'Video (KĐ); Bộ lắp ghép kĩ thuật lớp 5';
+        const s = String(raw || '');
+        if (/bảng phụ|bảng nhóm|lược đồ|bản đồ|tranh|thẻ|đàn|thanh phách|mô hình/i.test(s)) {
+          const extras = [];
+          if (/bảng nhóm|bảng phụ/i.test(s)) extras.push('Bảng nhóm');
+          if (/bản đồ|lược đồ/i.test(s)) extras.push('Bản đồ/Lược đồ');
+          if (/tranh|ảnh/i.test(s)) extras.push('Tranh minh hoạ');
+          if (/thẻ|flashcard/i.test(s)) extras.push('Thẻ từ/Phiếu học tập');
+          if (/đàn|thanh phách/i.test(s)) extras.push('Đàn phím điện tử, thanh phách');
+          if (/mô hình|bộ lắp ghép/i.test(s)) extras.push('Mô hình mẫu');
+          return 'Video (KĐ)' + (extras.length ? '; ' + extras.join(', ') : '');
+        }
+        return 'Video (KĐ)';
+      };
+
+      const ensure3Yccd = (list, subjectName) => {
+        const out = [];
+        const specific = (list || []).filter(Boolean).join(' ');
+        out.push(specific || `Nắm vững kiến thức, kĩ năng trọng tâm của bài “${lesson.title}”.`);
+        out.push('Phát triển năng lực tự chủ, tự học, năng lực giải quyết vấn đề và sáng tạo, năng lực giao tiếp và hợp tác.');
+        out.push(
+          subjectName === 'Lịch sử và Địa lí' || subjectName === 'Tiếng Việt'
+            ? 'Phẩm chất yêu nước, phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm.'
+            : 'Phẩm chất nhân ái, phẩm chất chăm chỉ, phẩm chất trách nhiệm.'
+        );
+        return out;
+      };
+
+      const buildExerciseSteps = (exList) => {
+        const rows = [];
+        exList.forEach(([qRaw, aRaw], idx) => {
+          const q = resolveCell(qRaw);
+          const a = resolveCell(aRaw);
+          const numMatch = String(q).match(/^(Bài\s*\d+[a-z]?|Câu\s*\d+|Thực hành\s*\d*|Activity\s*\d+)/i);
+          const exLabel = numMatch ? numMatch[1] : `Bài ${idx + 1}`;
+          rows.push(['Gọi HS đọc yêu cầu bài.', `<strong>${escapeHtml(exLabel)}.</strong><br/>- Đọc yêu cầu bài.`]);
+          rows.push([q, 'Quan sát, phân tích yêu cầu và làm việc cá nhân/nhóm đôi vào vở.']);
+          rows.push(['Mời đại diện HS lên bảng trình bày kết quả.', a]);
+          rows.push(['Mời HS khác nhận xét, bổ sung.', 'HS khác nhận xét, bổ sung.']);
+          rows.push(['GV nhận xét, tuyên dương, chốt đáp án đúng.', 'HS lắng nghe, chữa bài (nếu sai).']);
+        });
+        return rows;
+      };
+
       const exact = SGK_LESSON_BANK[lesson.title];
+      const isCraftLesson = book.subject === 'Công nghệ' && /lắp ráp|mô hình/i.test(lesson.title);
       if (exact) {
+        const [wGv, wHs] = resolveRow(exact.warmup);
+        const [dGv, dHs] = resolveRow(exact.discover);
         const pairs = [
-          { phase: '1. Khởi động (5 phút)', rows: [resolveRow(exact.warmup)] },
-          { phase: '2. Khám phá / Hình thành kiến thức mới (12 phút)', rows: [resolveRow(exact.discover)] },
-          { phase: '3. Luyện tập, thực hành (13 phút)', rows: exact.exercises.map(resolveRow) },
-          { phase: '4. Vận dụng, trải nghiệm (5 phút)', rows: [
-            [`GV hệ thống lại trọng tâm bài “${lesson.title}” (${book.shortTitle}, tr. ${lesson.page}), dặn dò HS vận dụng vào thực tế và chuẩn bị bài sau.`, 'HS lắng nghe, nhắc lại kiến thức trọng tâm vừa học và ghi nhớ nhiệm vụ về nhà.']
+          { phase: '1. Khởi động', rows: [
+            ['Tổ chức cho HS khởi động kết nối vào bài mới (Video).', 'Tham gia khởi động (Video).'],
+            [wGv, wHs],
+            ['GV nhận xét, tuyên dương và dẫn dắt vào bài mới.', 'Lắng nghe, ghi tên bài.']
+          ]},
+          { phase: '2. Khám phá', rows: [
+            [dGv, dHs],
+            ['Mời HS khác nhận xét, bổ sung.', 'HS khác nhận xét, bổ sung.'],
+            ['GV nhận xét, tuyên dương và chốt kiến thức trọng tâm.', 'Lắng nghe, nhắc lại kiến thức trọng tâm.']
+          ]},
+          { phase: '3. Luyện tập, thực hành', rows: buildExerciseSteps(exact.exercises) },
+          { phase: '4. Vận dụng', rows: [
+            [`GV đặt câu hỏi củng cố kiến thức bài “${lesson.title}” và liên hệ vận dụng vào thực tế hằng ngày.`, 'HS nêu lại kiến thức vừa học và chia sẻ cách vận dụng vào thực tế.'],
+            ['GV nhận xét tiết dạy, tuyên dương HS học tốt và dặn dò chuẩn bị bài sau.', 'Lắng nghe, ghi nhớ.']
           ]}
         ];
         return {
-          yccd: exact.yccd,
-          gvAids: exact.gvAids,
-          hsAids: exact.hsAids,
-          pageNote: `${book.shortTitle} – Trang ${lesson.page}`,
-          pairs
+          yccd: ensure3Yccd(exact.yccd, book.subject),
+          gvAids: cleanAids(exact.gvAids, isCraftLesson),
+          hsAids: isCraftLesson ? 'Bộ lắp ghép kĩ thuật lớp 5' : '',
+          pageNote: `(trang ${lesson.page})`,
+          pairs,
+          isCurated: true
         };
       }
 
-      // Subject-specific authentic fallback grounded in exact book, chapter, lesson & page
+      // Subject-specific authentic step-by-step school flow (matching TUẦN 15 14 -1 8.pdf)
       const s = book.subject;
       const t = lesson.title;
       const p = lesson.page;
-      const pageNote = `${book.shortTitle} – Trang ${p}`;
+      const pageNote = `(trang ${p})`;
 
       if (s === 'Toán') {
+        const isPractice = /luyện tập|ôn tập/i.test(t);
+        const pairs = [
+          { phase: '1. Khởi động', rows: [
+            ['Tổ chức cho HS vận động theo nhạc / trò chơi “Truyền điện” ôn kiến thức đã học (Video).', 'Tham gia khởi động (Video).'],
+            [`GV đặt câu hỏi kiểm tra nhanh kiến thức liên quan đến ${chapter.title}.`, 'HS nêu lại quy tắc, công thức đã học và làm phép tính nhẩm.'],
+            ['GV nhận xét, tuyên dương và dẫn dắt vào bài mới.', 'Lắng nghe, mở SGK trang ' + p + '.']
+          ]},
+          ...(isPractice ? [] : [{ phase: '2. Khám phá', rows: [
+            [`Gọi HS đọc tình huống Khám phá trong SGK (trang ${p}).`, '1 HS đọc to, cả lớp đọc thầm và quan sát tranh/ví dụ SGK.'],
+            ['Cho HS thảo luận nhóm đôi phân tích dữ kiện và nêu cách thực hiện.', 'HS thảo luận nhóm đôi, tìm cách làm và trình bày trước lớp.'],
+            ['Mời các nhóm khác nhận xét, bổ sung.', 'Các nhóm nhận xét, bổ sung.'],
+            [`GV nhận xét, chốt quy tắc / kiến thức trọng tâm bài “${t}”.`, 'HS lắng nghe, 2–3 HS nhắc lại quy tắc trọng tâm.']
+          ]}]),
+          { phase: isPractice ? '2. Hoạt động thực hành' : '3. Luyện tập, thực hành', rows: [
+            ['Gọi HS đọc yêu cầu Bài 1 (SGK trang ' + p + ').', '<strong>Bài 1.</strong><br/>- Đọc yêu cầu bài.'],
+            ['GV hướng dẫn HS phân tích yêu cầu và làm việc cá nhân vào vở / bảng con.', 'Làm việc cá nhân vào vở / bảng con.'],
+            ['Mời 2 HS lên bảng trình bày bài làm của mình.', '2 HS trình bày bài làm chi tiết trên bảng (nêu rõ cách tính và kết quả). (*)'],
+            ['Mời HS khác nhận xét, bổ sung; GV chốt đáp án đúng.', 'HS nhận xét, đối chiếu và chữa bài vào vở.'],
+            ['Gọi HS đọc yêu cầu Bài 2 (SGK trang ' + (p + 1) + ').', '<strong>Bài 2.</strong><br/>- Đọc yêu cầu bài.'],
+            ['Cho HS thảo luận nhóm đôi tóm tắt đề toán và trình bày bài giải vào vở.', 'Thảo luận nhóm đôi, tóm tắt và giải bài vào vở (Lời giải – Phép tính – Đáp số). (**)'],
+            ['Mời đại diện nhóm báo cáo kết quả; nhận xét, tuyên dương.', 'Đại diện nhóm trình bày bài giải; các nhóm khác nhận xét, bổ sung.']
+          ]},
+          { phase: isPractice ? '3. Vận dụng' : '4. Vận dụng', rows: [
+            [`Tổ chức trò chơi “Ai nhanh, ai đúng” củng cố kiến thức bài “${t}” và liên hệ thực tế.`, 'Tham gia trò chơi, vận dụng kiến thức đã học để trả lời nhanh. (***)'],
+            ['GV nhận xét tiết dạy, dặn dò HS ôn bài và chuẩn bị bài sau.', 'Lắng nghe, ghi nhớ.']
+          ]}
+        ];
         return {
-          yccd: [
-            `Hiểu và vận dụng được kiến thức, quy tắc trọng tâm của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-            'Tính toán cẩn thận, trình bày bài giải khoa học và vận dụng giải các bài toán có lời văn gắn với thực tế.',
-            'Phát triển năng lực tư duy, lập luận toán học và hợp tác nhóm.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (tr. ${p}), bảng phụ, phiếu bài tập, máy chiếu.`,
-          hsAids: `SGK ${book.shortTitle}, vở ô li, bảng con, bộ đồ dùng học Toán 5.`,
-          pairs: [
-            { phase: '1. Khởi động (5 phút)', rows: [
-              [`GV tổ chức trò chơi "Truyền điện" ôn kiến thức liên quan đến ${chapter.title}, dẫn dắt vào bài “${t}” (tr. ${p}).`, 'HS tham gia tính nhẩm nhanh, nêu quy tắc đã học và ghi tên bài mới vào vở.']
-            ]},
-            { phase: '2. Khám phá kiến thức mới (12 phút)', rows: [
-              [`GV chiếu tình huống Khám phá trong SGK ${book.shortTitle} (tr. ${p}), yêu cầu HS thảo luận nhóm đôi nêu nhận xét và cách thực hiện.`, 'HS quan sát tranh/ví dụ SGK, thảo luận nhóm đôi, trình bày cách làm và rút ra quy tắc trọng tâm của bài.']
-            ]},
-            { phase: '3. Luyện tập – Thực hành (13 phút)', rows: [
-              [`Bài 1 (SGK tr. ${p}): GV yêu cầu HS đọc đề, làm cá nhân vào bảng con/vở và mời 2 HS lên bảng trình bày.`, 'HS thực hiện đúng các phép tính/yêu cầu của Bài 1, nêu rõ từng bước tính và đối chiếu kết quả cùng lớp.'],
-              [`Bài 2 (SGK tr. ${p + 1}): GV hướng dẫn HS phân tích dữ kiện bài toán có lời văn, viết lời giải và phép tính.`, 'HS tóm tắt đề toán, trình bày bài giải đầy đủ (Lời giải → Phép tính kèm đơn vị → Đáp số chính xác).']
-            ]},
-            { phase: '4. Vận dụng, trải nghiệm (5 phút)', rows: [
-              [`GV nêu câu hỏi củng cố kiến thức bài “${t}” và liên hệ thực tế đo đạc, tính toán hằng ngày.`, 'HS nhắc lại quy tắc trọng tâm của bài, nêu ví dụ vận dụng thực tế và nhận nhiệm vụ về nhà.']
-            ]}
-          ]
+          yccd: ensure3Yccd([`Hiểu và vận dụng được kiến thức, kĩ năng trọng tâm của bài “${t}” (SGK trang ${p}) vào giải các bài tập và tình huống thực tế.`], s),
+          gvAids: 'Video (KĐ); Bảng nhóm',
+          hsAids: '',
+          pageNote,
+          pairs,
+          isCurated: false
         };
       }
 
       if (s === 'Tiếng Việt') {
+        const pairs = [
+          { phase: '1. Khởi động', rows: [
+            ['Tổ chức cho HS vận động theo nhạc / quan sát tranh minh hoạ (Video).', 'Tham gia khởi động, quan sát tranh minh hoạ (trang ' + p + ').'],
+            [`GV hỏi: Bức tranh gợi cho em điều gì về chủ điểm “${chapter.title}”?`, 'HS chia sẻ cảm nhận cá nhân trước lớp.'],
+            ['GV nhận xét, giới thiệu bài mới.', 'Lắng nghe, ghi tên bài.']
+          ]},
+          { phase: '2. Khám phá', rows: [
+            ['GV đọc mẫu toàn bài; hướng dẫn HS chia đoạn và luyện đọc từ khó, câu dài.', '1 HS đọc to, lớp đọc thầm; luyện đọc nối tiếp theo đoạn và luyện phát âm từ khó. (*)'],
+            ['Gọi HS đọc chú giải từ ngữ khó trong SGK trang ' + p + '.', 'HS đọc chú giải và nêu nghĩa từ ngữ khó.'],
+            ['Cho HS thảo luận nhóm 4 trả lời các câu hỏi tìm hiểu bài trong SGK trang ' + (p + 1) + '.', 'Thảo luận nhóm 4, thống nhất câu trả lời cho từng câu hỏi SGK.'],
+            ['Mời đại diện các nhóm trình bày; các nhóm khác nhận xét, bổ sung.', 'Đại diện nhóm trả lời rõ ràng từng câu hỏi; các nhóm khác nhận xét, bổ sung. (**)'],
+            [`GV nhận xét, tuyên dương và chốt nội dung chính của bài “${t}”.`, 'HS lắng nghe, 2 HS nhắc lại nội dung chính bài đọc.']
+          ]},
+          { phase: '3. Luyện tập, thực hành', rows: [
+            ['GV hướng dẫn HS luyện đọc diễn cảm đoạn tiêu biểu (ngắt nghỉ đúng, nhấn giọng từ gợi tả).', 'HS luyện đọc diễn cảm theo cặp, thi đọc trước lớp và nhận xét giọng đọc của bạn. (***)'],
+            ['GV hướng dẫn HS thực hiện bài tập Luyện tập theo văn bản đọc (nếu có).', 'HS làm bài vào vở, trình bày kết quả và chữa bài.']
+          ]},
+          { phase: '4. Vận dụng', rows: [
+            [`GV hỏi: Qua bài “${t}”, em học được điều gì ý nghĩa? Dặn dò kể cho người thân nghe.`, 'HS chia sẻ bài học rút ra cho bản thân.'],
+            ['GV nhận xét tiết dạy, dặn dò về nhà.', 'Lắng nghe.']
+          ]}
+        ];
         return {
-          yccd: [
-            `Đọc trôi chảy, ngắt nghỉ đúng và thể hiện giọng đọc phù hợp với bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-            `Hiểu được nội dung, ý nghĩa bài học thuộc chủ điểm “${chapter.title}” và trả lời đúng các câu hỏi tìm hiểu bài trong SGK.`,
-            'Bồi dưỡng tình yêu tiếng Việt, cảm xúc thẩm mĩ và năng lực giao tiếp, hợp tác.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (tr. ${p}), tranh minh hoạ bài đọc, bảng phụ câu dài cần luyện đọc.`,
-          hsAids: `SGK ${book.shortTitle}, vở Tiếng Việt, bút chì thước kẻ.`,
-          pairs: [
-            { phase: '1. Khởi động (5 phút)', rows: [
-              [`GV chiếu tranh minh hoạ bài “${t}” (SGK tr. ${p}) và hỏi: Bức tranh vẽ cảnh gì? Gợi cho em liên tưởng đến điều gì?`, 'HS quan sát tranh, chia sẻ cảm nhận cá nhân và lắng nghe GV giới thiệu bài mới.']
-            ]},
-            { phase: '2. Luyện đọc & Tìm hiểu bài (15 phút)', rows: [
-              [`GV đọc mẫu toàn bài “${t}”, hướng dẫn HS chia đoạn, luyện đọc từ khó và giải nghĩa từ ngữ trong SGK tr. ${p}.`, 'HS lắng nghe, đọc nối tiếp từng đoạn, luyện phát âm chuẩn từ khó và đọc chú giải trong SGK.'],
-              [`GV tổ chức thảo luận nhóm 4 trả lời các câu hỏi tìm hiểu bài trong SGK tr. ${p + 1} để rút ra nội dung chính.`, 'Đại diện các nhóm trả lời rõ ràng từng câu hỏi SGK, nêu được nội dung chính và ý nghĩa của bài đọc.']
-            ]},
-            { phase: '3. Luyện đọc lại / Luyện tập theo văn bản (10 phút)', rows: [
-              [`GV hướng dẫn HS đọc diễn cảm đoạn tiêu biểu (nhấn giọng ở từ ngữ gợi tả, gợi cảm) và làm bài tập Luyện tập theo văn bản đọc.`, 'HS thi đọc diễn cảm trước lớp, nhận xét giọng đọc của bạn và hoàn thành bài tập trong vở.']
-            ]},
-            { phase: '4. Vận dụng, mở rộng (5 phút)', rows: [
-              [`GV hỏi: Qua bài “${t}”, em học được điều gì ý nghĩa cho bản thân? Dặn dò đọc thêm văn bản cùng chủ điểm.`, 'HS chia sẻ bài học rút ra cho bản thân và ghi nhớ nhiệm vụ luyện đọc ở nhà.']
-            ]}
-          ]
+          yccd: ensure3Yccd([`Đọc đúng, trôi chảy, diễn cảm bài “${t}” (trang ${p}); hiểu nội dung chính và trả lời được các câu hỏi tìm hiểu bài.`], s),
+          gvAids: 'Video (KĐ)',
+          hsAids: '',
+          pageNote,
+          pairs,
+          isCurated: false
         };
       }
 
       if (s === 'Tiếng Anh') {
-        return {
-          yccd: [
-            `Nghe, nói, đọc, viết được từ vựng và mẫu câu trọng tâm của “${t}” (${book.shortTitle}, tr. ${p}).`,
-            'Vận dụng mẫu câu để hỏi – đáp tự nhiên theo cặp/nhóm trong tình huống giao tiếp quen thuộc.',
-            'Tự tin giao tiếp tiếng Anh, hợp tác tích cực trong các hoạt động nhóm.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (p. ${p}), Audio/Loa, Flashcards từ vựng, bảng phụ mẫu câu.`,
-          hsAids: `SGK ${book.shortTitle}, vở Tiếng Anh, bút.`,
-          pairs: [
-            { phase: '1. Warm-up (5 phút)', rows: [
-              [`GV tổ chức hát/chơi trò chơi khởi động liên quan đến chủ đề “${t}” để ôn từ vựng cũ và dẫn vào bài mới.`, 'HS tham gia trò chơi sôi nổi, đọc to từ vựng tiếng Anh và trả lời câu hỏi gợi mở của GV.']
-            ]},
-            { phase: '2. Presentation – Look, listen and repeat (10 phút)', rows: [
-              [`GV mở Audio bài hội thoại trong SGK (tr. ${p}), giới thiệu từ vựng mới và cấu trúc câu trọng tâm của ${t}.`, 'HS nghe, chỉ tranh, đọc đồng thanh và cá nhân; ghi từ vựng và mẫu câu vào vở.']
-            ]},
-            { phase: '3. Practice – Listen, point and say / Let\'s talk (15 phút)', rows: [
-              [`GV làm mẫu hội thoại với 1 HS, sau đó yêu cầu HS luyện tập hỏi – đáp theo cặp dựa trên tranh gợi ý SGK (tr. ${p}–${p + 1}).`, 'HS thực hành hỏi – đáp theo cặp, đổi vai và xung phong trình bày trước lớp; phát âm rõ trọng âm, ngữ điệu.'],
-              [`GV cho HS làm bài tập Listen and tick/number hoặc Read and complete trong SGK.`, 'HS nghe/đọc cẩn thận, điền đáp án chính xác và đổi vở kiểm tra chéo cùng bạn.']
-            ]},
-            { phase: '4. Production / Wrap-up (5 phút)', rows: [
-              [`GV tổ chức trò chơi phỏng vấn nhanh (Interview) vận dụng mẫu câu bài “${t}” và tổng kết tiết học.`, 'HS phỏng vấn 2 bạn trong lớp bằng tiếng Anh, báo cáo kết quả và ghi nhớ từ vựng về nhà.']
-            ]}
-          ]
-        };
-      }
-
-      if (s === 'Lịch sử và Địa lí') {
-        return {
-          yccd: [
-            `Trình bày được các sự kiện, nhân vật lịch sử hoặc đặc điểm địa lí tiêu biểu của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-            'Biết khai thác bản đồ, lược đồ, tranh ảnh và tư liệu lịch sử – địa lí trong SGK để trả lời câu hỏi.',
-            'Bồi dưỡng lòng yêu nước, tự hào dân tộc và ý thức bảo vệ môi trường, di sản.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (tr. ${p}), bản đồ/lược đồ, tranh ảnh tư liệu minh hoạ, phiếu thảo luận nhóm.`,
-          hsAids: `SGK ${book.shortTitle}, vở ghi, bút màu.`,
-          pairs: [
-            { phase: '1. Khởi động (5 phút)', rows: [
-              [`GV chiếu hình ảnh/bản đồ mở đầu bài “${t}” (SGK tr. ${p}) và đặt câu hỏi gợi mở kết nối hiểu biết của HS.`, 'HS quan sát, chia sẻ những hiểu biết ban đầu của mình và xác định nhiệm vụ học tập.']
-            ]},
-            { phase: '2. Khám phá kiến thức (15 phút)', rows: [
-              [`GV chia lớp thành các nhóm, giao phiếu tìm hiểu thông tin, bản đồ/lược đồ và tranh ảnh trong SGK tr. ${p}–${p + 2}.`, 'Các nhóm đọc kĩ kênh chữ và kênh hình SGK, thảo luận thống nhất câu trả lời và cử đại diện trình bày (kết hợp chỉ bản đồ/lược đồ).'],
-              [`GV chốt kiến thức trọng tâm về “${t}” và mở rộng câu chuyện lịch sử/địa lí tiêu biểu.`, 'HS lắng nghe, bổ sung ý kiến cho nhóm bạn và ghi chép ý chính vào vở.']
-            ]},
-            { phase: '3. Luyện tập – Thực hành (10 phút)', rows: [
-              [`GV yêu cầu HS hoàn thành các câu hỏi phần Luyện tập trong SGK (sắp xếp mốc thời gian / điền lược đồ / nối thông tin).`, 'HS hoàn thành bài tập chính xác, trình bày kết quả trước lớp và nhận xét bài làm của bạn.']
-            ]},
-            { phase: '4. Vận dụng (5 phút)', rows: [
-              [`GV giao nhiệm vụ phần Vận dụng SGK tr. ${p + 2} liên hệ thực tế địa phương Tuyên Quang / Việt Nam.`, 'HS nêu cảm nghĩ, đề xuất việc làm thiết thực và chuẩn bị tư liệu cho tiết học sau.']
-            ]}
-          ]
-        };
-      }
-
-      if (s === 'Tin học') {
-        return {
-          yccd: [
-            `Nắm được kiến thức và thao tác cốt lõi của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-            'Thực hành thành thạo trên máy tính, tạo được sản phẩm số/chương trình đúng yêu cầu bài học.',
-            'Rèn luyện tư duy giải quyết vấn đề và thói quen sử dụng máy tính an toàn, văn minh.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (tr. ${p}), máy tính GV, máy chiếu, tệp mẫu thực hành.`,
-          hsAids: `SGK ${book.shortTitle}, máy tính phòng thực hành, vở ghi.`,
-          pairs: [
-            { phase: '1. Khởi động (5 phút)', rows: [
-              [`GV nêu tình huống Khởi động trong SGK Tin học 5 (tr. ${p}), gợi mở nhu cầu giải quyết vấn đề bằng máy tính.`, 'HS đọc tình huống, thảo luận nhanh và nêu dự đoán cách thực hiện.']
-            ]},
-            { phase: '2. Khám phá (10 phút)', rows: [
-              [`GV hướng dẫn HS tìm hiểu kiến thức mới SGK tr. ${p}–${p + 1} và thao tác mẫu trực quan trên màn chiếu.`, 'HS quan sát thao tác mẫu, nêu lại trình tự các bước thực hiện và trả lời câu hỏi kiểm tra hiểu bài.']
-            ]},
-            { phase: '3. Thực hành – Luyện tập (15 phút)', rows: [
-              [`GV giao nhiệm vụ Thực hành trên máy tính theo yêu cầu SGK bài “${t}”, quan sát hỗ trợ HS gặp khó khăn.`, 'HS trực tiếp thao tác trên máy tính theo đúng các bước, lưu kết quả sản phẩm và chạy kiểm tra.']
-            ]},
-            { phase: '4. Vận dụng & Nhận xét (5 phút)', rows: [
-              [`GV mời 2–3 HS trình chiếu sản phẩm thực hành, tuyên dương và giao bài tập Vận dụng SGK.`, 'HS xem bài của bạn, tự đánh giá sản phẩm của mình và tắt máy tính đúng quy trình.']
-            ]}
-          ]
-        };
-      }
-
-      if (s === 'Công nghệ') {
-        return {
-          yccd: [
-            `Trình bày được kiến thức, quy trình kĩ thuật của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-            'Thực hành đúng quy trình, đảm bảo an toàn kĩ thuật và vận dụng vào đời sống gia đình.'
-          ],
-          gvAids: `SGK ${book.shortTitle} (tr. ${p}), vật mẫu/bộ dụng cụ kĩ thuật lớp 5, tranh quy trình.`,
-          hsAids: `SGK ${book.shortTitle}, bộ lắp ghép kĩ thuật/dụng cụ thực hành, vở ghi.`,
-          pairs: [
-            { phase: '1. Khởi động (5 phút)', rows: [
-              [`GV chiếu hình ảnh sản phẩm/tình huống thực tế SGK Công nghệ 5 (tr. ${p}) và đặt câu hỏi khám phá.`, 'HS quan sát, liên hệ thực tế gia đình và chia sẻ hiểu biết của bản thân.']
-            ]},
-            { phase: '2. Khám phá kiến thức / Quy trình (12 phút)', rows: [
-              [`GV hướng dẫn HS tìm hiểu các bộ phận, nguyên lí hoặc các bước thực hiện trong SGK tr. ${p}–${p + 2}.`, 'HS thảo luận nhóm, nêu tên các bộ phận/dụng cụ và trình bày rõ từng bước quy trình thực hiện.']
-            ]},
-            { phase: '3. Thực hành – Luyện tập (13 phút)', rows: [
-              [`GV tổ chức cho HS thực hành làm sản phẩm hoặc xử lí tình huống SGK, nhắc nhở an toàn lao động.`, 'HS thực hành nghiêm túc theo nhóm, hoàn thiện sản phẩm/câu trả lời và kiểm tra chất lượng.']
-            ]},
-            { phase: '4. Vận dụng & Đánh giá (5 phút)', rows: [
-              [`GV tổ chức trưng bày, đánh giá sản phẩm theo tiêu chí SGK và liên hệ tiết kiệm, an toàn ở nhà.`, 'HS giới thiệu sản phẩm của nhóm, nhận xét chéo và thu dọn dụng cụ gọn gàng.']
-            ]}
-          ]
-        };
-      }
-
-      // Âm nhạc
-      return {
-        yccd: [
-          `Thực hiện đúng nội dung âm nhạc của bài “${t}” (${book.shortTitle}, tr. ${p}).`,
-          'Cảm nhận được giai điệu, tiết tấu, sắc thái bài hát/bản nhạc và tự tin biểu diễn theo nhóm.'
-        ],
-        gvAids: `SGK ${book.shortTitle} (tr. ${p}), đàn phím điện tử, file nhạc đệm/nghe nhạc, thanh phách.`,
-        hsAids: `SGK ${book.shortTitle}, thanh phách hoặc nhạc cụ giai điệu (ri-coóc-đơ / kèn phím).`,
-        pairs: [
-          { phase: '1. Khởi động (5 phút)', rows: [
-            [`GV cho HS khởi động giọng/vỗ tay theo tiết tấu vui tươi và giới thiệu nội dung bài “${t}” (tr. ${p}).`, 'HS luyện thanh/vỗ tay đều nhịp, hào hứng bước vào tiết học.']
+        const pairs = [
+          { phase: '1. Warm-up', rows: [
+            ['Tổ chức cho HS hát/chơi trò chơi khởi động ôn từ vựng cũ (Video).', 'Tham gia hát/chơi trò chơi khởi động sôi nổi.'],
+            ['GV dẫn dắt vào chủ đề bài mới: ' + t + '.', 'Lắng nghe, mở sách trang ' + p + '.']
           ]},
-          { phase: '2. Khám phá & Luyện tập kĩ năng âm nhạc (15 phút)', rows: [
-            [`GV đàn/mở nhạc mẫu bài “${t}”, hướng dẫn HS tập hát/đọc nhạc/chơi nhạc cụ từng câu theo lối móc xích.`, 'HS lắng nghe cảm nhận, tập từng câu đúng cao độ, trường độ, sắc thái và ghép hoàn chỉnh cả bài.']
+          { phase: '2. Presentation (Look, listen and repeat)', rows: [
+            ['GV mở file nghe bài hội thoại SGK trang ' + p + ', giới thiệu từ vựng và mẫu câu trọng tâm.', 'HS nghe, chỉ tranh, đọc đồng thanh và cá nhân; ghi từ vựng, mẫu câu vào vở. (*)'],
+            ['GV kiểm tra phát âm và trọng âm của HS.', 'HS luyện đọc lại từ khó theo hướng dẫn của GV.']
           ]},
-          { phase: '3. Thực hành biểu diễn & Vận dụng – Sáng tạo (10 phút)', rows: [
-            [`GV hướng dẫn HS kết hợp gõ đệm theo phách/nhịp hoặc vận động phụ hoạ theo tổ, nhóm.`, 'HS luyện tập theo nhóm và xung phong lên biểu diễn trước lớp tự tin, nhịp nhàng.']
+          { phase: '3. Practice (Listen, point and say / Let\'s talk)', rows: [
+            ['GV làm mẫu hội thoại với 1 HS, sau đó cho HS thực hành hỏi – đáp theo cặp theo tranh SGK.', 'HS làm việc theo cặp, hỏi – đáp tự nhiên và đổi vai. (**)'],
+            ['Mời 2–3 cặp lên bảng trình bày; nhận xét, sửa lỗi phát âm.', 'Các cặp trình bày trước lớp; lớp lắng nghe, nhận xét.'],
+            ['GV tổ chức cho HS làm bài tập Listen and tick / Read and complete trong SGK.', 'HS hoàn thành bài tập, báo cáo đáp án và kiểm tra chéo với bạn.']
           ]},
-          { phase: '4. Tổng kết, đánh giá (5 phút)', rows: [
-            [`GV nhận xét tinh thần học tập, tuyên dương nhóm biểu diễn tốt và dặn dò luyện tập thêm ở nhà.`, 'HS lắng nghe nhận xét, chia sẻ cảm xúc sau tiết học và cất gọn nhạc cụ.']
+          { phase: '4. Wrap-up', rows: [
+            ['GV tổ chức trò chơi phỏng vấn nhanh vận dụng mẫu câu vừa học.', 'HS thực hành giao tiếp tự tin với bạn. (***)'],
+            ['GV nhận xét tiết học, dặn dò luyện đọc từ vựng và mẫu câu ở nhà.', 'Lắng nghe.']
           ]}
-        ]
+        ];
+        return {
+          yccd: ensure3Yccd([`Nghe, nói, đọc, viết được từ vựng và mẫu câu trọng tâm của “${t}” (trang ${p}); vận dụng hỏi – đáp theo cặp.`], s),
+          gvAids: 'Video (KĐ); Thẻ từ',
+          hsAids: '',
+          pageNote,
+          pairs,
+          isCurated: false
+        };
+      }
+
+      // Lịch sử và Địa lí, Tin học, Công nghệ, Âm nhạc
+      const pairs = [
+        { phase: '1. Khởi động', rows: [
+          ['Tổ chức cho HS khởi động kết nối vào bài học (Video).', 'Tham gia khởi động (Video).'],
+          [`GV chiếu hình ảnh/tình huống mở đầu bài “${t}” (trang ${p}) và đặt câu hỏi gợi mở.`, 'HS quan sát và chia sẻ hiểu biết ban đầu của mình.'],
+          ['GV nhận xét, dẫn dắt vào bài mới.', 'Lắng nghe, ghi tên bài.']
+        ]},
+        { phase: '2. Khám phá', rows: [
+          [`GV giao nhiệm vụ thảo luận nhóm 4 tìm hiểu nội dung, hình ảnh/sơ đồ trong SGK (trang ${p}).`, 'HS làm việc nhóm 4, đọc thông tin và quan sát kênh hình SGK để hoàn thành nhiệm vụ. (*)'],
+          ['Mời đại diện các nhóm báo cáo kết quả thảo luận.', 'Đại diện các nhóm lên trình bày kết quả thảo luận trước lớp. (**)'],
+          ['Mời các nhóm khác nhận xét, bổ sung.', 'Các nhóm khác nhận xét, bổ sung.'],
+          [`GV nhận xét, tuyên dương và chốt kiến thức trọng tâm bài “${t}”.`, 'HS lắng nghe, nhắc lại nội dung chốt.']
+        ]},
+        { phase: '3. Luyện tập, thực hành', rows: [
+          ['GV hướng dẫn HS thực hiện các câu hỏi / bài tập thực hành trong SGK.', 'HS làm việc cá nhân / theo nhóm hoàn thành bài tập thực hành.'],
+          ['Mời HS báo cáo kết quả / trình bày sản phẩm thực hành.', 'HS trình bày kết quả; cả lớp nhận xét, bổ sung. (***)'],
+          ['GV nhận xét, tuyên dương, chốt đáp án.', 'HS lắng nghe, rút kinh nghiệm.']
+        ]},
+        { phase: '4. Vận dụng', rows: [
+          [`GV giao nhiệm vụ phần Vận dụng SGK bài “${t}” liên hệ thực tế đời sống.`, 'HS chia sẻ cách vận dụng và ghi nhớ nhiệm vụ về nhà.'],
+          ['GV nhận xét tiết dạy, dặn dò chuẩn bị bài sau.', 'Lắng nghe.']
+        ]}
+      ];
+      return {
+        yccd: ensure3Yccd([`Trình bày được kiến thức trọng tâm và thực hiện được các yêu cầu thực hành của bài “${t}” (trang ${p}).`], s),
+        gvAids: isCraftLesson ? 'Video (KĐ); Bộ lắp ghép kĩ thuật lớp 5' : 'Video (KĐ)',
+        hsAids: isCraftLesson ? 'Bộ lắp ghép kĩ thuật lớp 5' : '',
+        pageNote,
+        pairs,
+        isCurated: false
       };
     }
 
@@ -7855,15 +7881,9 @@ YÊU CẦU BẮT BUỘC:
       if (chapterEl) chapterEl.value = `${chapter.title} (${book.shortTitle}, tr. ${lesson.page})`;
       if (equipEl) equipEl.value = content.gvAids;
 
-      // Also populate the SGK textarea with readable GV | HS lines so teachers can tweak or send to Gemini AI
+      // Keep #lp-sgk-content clean (leave blank for curated/structured plan so clicking Soạn KHBD never mixes Khởi động into Khám phá)
       if (sgkTextarea) {
-        const lines = [];
-        content.pairs.forEach(sec => {
-          sec.rows.forEach(([gv, hs]) => {
-            lines.push(`${gv} | ${hs}`);
-          });
-        });
-        sgkTextarea.value = lines.join('\n');
+        sgkTextarea.value = '';
       }
 
       // Flatten 4-phase sections into exact [gv, hs] tuples expected by renderKHBDHtmlFromPlan
@@ -7871,9 +7891,11 @@ YÊU CẦU BẮT BUỘC:
       content.pairs.forEach(sec => {
         flatPairs.push([`<strong>${escapeHtml(sec.phase)}</strong>`, '']);
         sec.rows.forEach(([gv, hs]) => {
-          const gvOut = /<(?:table|span|br|strong|div)/i.test(gv) ? gv : escapeHtml(gv);
-          const hsOut = /<(?:table|span|br|strong|div)/i.test(hs) ? hs : escapeHtml(hs);
-          flatPairs.push([`- ${gvOut}`, `- ${hsOut}`]);
+          const gvOut = /<(?:table|span|br|strong|div)\b/i.test(gv) ? gv : escapeHtml(gv);
+          const hsOut = /<(?:table|span|br|strong|div)\b/i.test(hs) ? hs : escapeHtml(hs);
+          const gvPrefix = /^(?:[-+]|<strong>)/i.test(gvOut.trim()) ? '' : '- ';
+          const hsPrefix = /^(?:[-+]|<strong>)/i.test(hsOut.trim()) ? '' : '- ';
+          flatPairs.push([`${gvPrefix}${gvOut}`, `${hsPrefix}${hsOut}`]);
         });
       });
 
