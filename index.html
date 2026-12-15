@@ -2864,24 +2864,33 @@ YÊU CẦU BẮT BUỘC:
           if (resp.status !== 404) break;
         }
 
-        // If all default models returned 404, auto-discover live models available for this API key
+        // If all default models returned 404, auto-discover live TEXT models available for this API key (exclude tts/image/audio/video/embedding models!)
         if (!resp || resp.status === 404) {
           const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
           if (listResp.ok) {
             const listData = await listResp.json();
+            const isTextGenModel = (name) => !/(tts|image|audio|video|veo|imagen|embed|aqa|robotics|computer-use|live|dialog|transcrib)/i.test(name);
             const avail = (listData.models || [])
-              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent') && isTextGenModel(m.name || ''))
               .map(m => m.name);
-            const preferred = avail.find(n => /gemini-2\.5-flash/i.test(n))
-              || avail.find(n => /gemini-2\.0-flash/i.test(n))
-              || avail.find(n => /flash/i.test(n))
-              || avail.find(n => /gemini/i.test(n));
-            if (preferred) {
-              resp = await callModel(preferred);
-              if (!resp.ok) {
-                const errJson = await resp.json().catch(() => ({}));
-                lastErrText = errJson?.error?.message || ('HTTP ' + resp.status);
-              }
+            const scoreModel = (n) => {
+              if (/^models\/gemini-2\.5-flash$/i.test(n)) return 100;
+              if (/^models\/gemini-2\.0-flash$/i.test(n)) return 95;
+              if (/gemini-3.*flash/i.test(n)) return 92;
+              if (/gemini-2\.5-flash/i.test(n)) return 90;
+              if (/gemini-2\.0-flash/i.test(n)) return 85;
+              if (/flash-latest/i.test(n)) return 82;
+              if (/flash/i.test(n)) return 75;
+              if (/gemini-2\.5-pro|gemini-3.*pro/i.test(n)) return 70;
+              if (/gemini/i.test(n)) return 50;
+              return 10;
+            };
+            avail.sort((a, b) => scoreModel(b) - scoreModel(a));
+            for (const candidate of avail.slice(0, 5)) {
+              resp = await callModel(candidate);
+              if (resp.ok) break;
+              const errJson = await resp.json().catch(() => ({}));
+              lastErrText = errJson?.error?.message || ('HTTP ' + resp.status);
             }
           }
         }
@@ -6816,14 +6825,49 @@ YÊU CẦU BẮT BUỘC:
     }
 
     // State for Textbooks View
+    const SGK_DRIVE_STORE_KEY = 'vp_sgk_drive_links_v1';
     const sgkState = {
       subjectFilter: 'Tất cả',
       search: '',
       activeBookId: 'toan-5-1',
       activeChapterIdx: 0,
       activeLessonIdx: 0,
-      pdfUrl: null
+      pdfUrl: null,
+      bookPdfs: {},
+      driveLinks: (() => {
+        try { return JSON.parse(localStorage.getItem(SGK_DRIVE_STORE_KEY) || '{}') || {}; }
+        catch { return {}; }
+      })()
     };
+
+    function toDrivePreviewUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      const m1 = u.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return `https://drive.google.com/file/d/${m1[1]}/preview`;
+      const m2 = u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return `https://drive.google.com/file/d/${m2[1]}/preview`;
+      return u;
+    }
+
+    function openBookPdfViewer(book, pageNum) {
+      const pdfBox = document.getElementById('sgk-pdf-viewer-box');
+      const pdfFrame = document.getElementById('sgk-pdf-iframe');
+      const pdfName = document.getElementById('sgk-pdf-filename');
+      if (!pdfBox || !pdfFrame) return;
+
+      const localObj = sgkState.bookPdfs[book.id];
+      const driveUrl = sgkState.driveLinks[book.id];
+      if (localObj) {
+        pdfFrame.src = `${localObj.url}#page=${pageNum || 1}`;
+        if (pdfName) pdfName.textContent = `${book.title} — Trang ${pageNum || 1} (${localObj.name})`;
+        pdfBox.classList.remove('hidden');
+      } else if (driveUrl) {
+        pdfFrame.src = toDrivePreviewUrl(driveUrl);
+        if (pdfName) pdfName.textContent = `${book.title} — Đang xem từ Google Drive (Mở trang ${pageNum || 1})`;
+        pdfBox.classList.remove('hidden');
+      }
+    }
 
     function renderTextbooksView() {
       const pillsEl = document.getElementById('sgk-subject-pills');
@@ -7013,6 +7057,78 @@ YÊU CẦU BẮT BUỘC:
           </div>
         </div>
       `;
+
+      // Append interactive Original PDF Page Reader box at top of lesson detail
+      const hasLocalPdf = !!sgkState.bookPdfs[book.id];
+      const hasDriveLink = !!sgkState.driveLinks[book.id];
+      const pdfBar = document.createElement('div');
+      pdfBar.className = 'p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2.5 text-xs';
+      pdfBar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-indigo-800 dark:text-indigo-200 flex items-center gap-1.5">
+              <span>📄 Xem trang SGK gốc (${escapeHtml(book.shortTitle)} — Trang ${lesson.page})</span>
+            </div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+              ${hasLocalPdf
+                ? `✅ Đã nạp file PDF từ máy — bấm mở là nhảy thẳng tới <strong>Trang ${lesson.page}</strong>.`
+                : hasDriveLink
+                  ? `✅ Đã gắn link Google Drive cho cuốn này — bấm để xem trực tiếp.`
+                  : `Do 10 file PDF SGK gốc nặng hơn 200 MB (vượt giới hạn GitHub), thầy chọn file PDF trên máy hoặc dán link Google Drive 1 lần để đọc trực tiếp từng trang SGK ngay tại đây.`}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${(hasLocalPdf || hasDriveLink) ? `<button type="button" id="sgk-open-page-now-btn" class="px-3 py-1.5 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">👁️ Mở trang ${lesson.page}</button>` : ''}
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 hover:bg-indigo-50">
+              📂 ${hasLocalPdf ? 'Đổi file PDF' : 'Chọn PDF sách này'}
+              <input id="sgk-book-pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+            <button type="button" id="sgk-set-drive-btn" class="px-2.5 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50">🔗 ${hasDriveLink ? 'Sửa link Drive' : 'Gắn link Drive'}</button>
+          </div>
+        </div>
+      `;
+      const detailContainer = document.getElementById('sgk-lesson-detail');
+      if (detailContainer && detailContainer.children.length >= 1) {
+        detailContainer.insertBefore(pdfBar, detailContainer.children[1] || null);
+      }
+
+      document.getElementById('sgk-open-page-now-btn')?.addEventListener('click', () => {
+        openBookPdfViewer(book, lesson.page);
+        document.getElementById('sgk-pdf-viewer-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('sgk-book-pdf-input')?.addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (sgkState.bookPdfs[book.id]?.url) URL.revokeObjectURL(sgkState.bookPdfs[book.id].url);
+        sgkState.bookPdfs[book.id] = { url: URL.createObjectURL(file), name: file.name };
+        openBookPdfViewer(book, lesson.page);
+        renderActiveBookTocAndLesson();
+        showToast(`Đã nạp ${book.shortTitle} và mở Trang ${lesson.page}!`, 'success');
+      });
+
+      document.getElementById('sgk-set-drive-btn')?.addEventListener('click', () => {
+        const current = sgkState.driveLinks[book.id] || '';
+        const val = window.prompt(`Dán đường link chia sẻ Google Drive của file PDF "${book.title}" (để trống để xoá):`, current);
+        if (val === null) return;
+        const trimmed = val.trim();
+        if (trimmed) {
+          sgkState.driveLinks[book.id] = trimmed;
+          showToast(`Đã lưu link Google Drive cho ${book.shortTitle}!`, 'success');
+        } else {
+          delete sgkState.driveLinks[book.id];
+          showToast(`Đã xoá link Google Drive của ${book.shortTitle}.`, 'info');
+        }
+        try { localStorage.setItem(SGK_DRIVE_STORE_KEY, JSON.stringify(sgkState.driveLinks)); } catch {}
+        if (trimmed) openBookPdfViewer(book, lesson.page);
+        renderActiveBookTocAndLesson();
+      });
+
+      // Auto-sync PDF viewer page if this book's PDF is already open
+      const pdfBoxEl = document.getElementById('sgk-pdf-viewer-box');
+      if (pdfBoxEl && !pdfBoxEl.classList.contains('hidden') && sgkState.bookPdfs[book.id]) {
+        openBookPdfViewer(book, lesson.page);
+      }
 
       document.getElementById('sgk-apply-khbd-btn')?.addEventListener('click', () => {
         applySgkLessonToKHBD(book.id, sgkState.activeChapterIdx, sgkState.activeLessonIdx);
